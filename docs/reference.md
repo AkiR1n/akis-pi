@@ -9,20 +9,20 @@
 ### Node.js `24.22.3`
 **不要使用 `24.19.0–24.21.x`。** 这几个版本在 `ObjectWrap` 清理钩子中存在上游缺陷（`nodejs/node#65446`），当 `pi-knowledge` 的 `better-sqlite3` 在 GC 阶段释放 `Statement` 时会触发 `SIGABRT` 崩溃。WSL2 实测 20 轮 memory 组合在 `24.21.0` 上崩溃 9 轮，切到 `24.22.3` 后为 0 崩溃。Pi 与全局 CLI（如 `agent-browser`）须共用同一 Node 树。
 
-### Pi `1.7.0`
-Pi `1.7.0` 上已验证 `pi-maintenance` 单测 49/49、`verify.mjs` 12 PASS + 1 SKIP、`pi-codex-exec` 单测 30/30、`pi-knowledge` 单测 293/293、配置快照 38/38，以及权限 AST、rtk 改写与 reviewer 路由。`codemode.mode: "only"` 在 `1.7.0` 下保持 6 个直出工具（`ask_user_question`、`codemode`、`contact_supervisor`、`subagent`、`subagent_supervisor`、`tool_search`）。`pi-native-questions@0.2.0` 的 `ask_user_question` 返回结构与 `@mzwing/pi-permission-auto-review` 的可信 `user_interaction` 白名单原生对齐。提示词采用双层结构：`AGENTS.md` 承载共享给主会话与全部子代理的纯英通用底线，`APPEND_SYSTEM.md` 承载主会话专属路由/委派/记忆规范（`fresh` 子代理跳过，详见 [decisions.md](decisions.md) 第 8 节）。
+### Pi `1.8.0`
+Pi `1.8.0` 上已验证 `pi-maintenance` 单测 49/49、`verify.mjs` 12 PASS + 1 SKIP、`pi-codex-exec` 单测 30/30、`pi-knowledge` 单测 293/293、配置快照 38/38，以及权限 AST、rtk 改写与 reviewer 路由。`codemode.mode: "only"` 在 `1.8.0` 下保持 6 个直出工具（`ask_user_question`、`codemode`、`contact_supervisor`、`subagent`、`subagent_supervisor`、`tool_search`）。`pi-native-questions@0.2.0` 的 `ask_user_question` 返回结构与 `@mzwing/pi-permission-auto-review` 的可信 `user_interaction` 白名单原生对齐。提示词采用双层结构：`AGENTS.md` 承载共享给主会话与全部子代理的纯英通用底线，`APPEND_SYSTEM.md` 承载主会话专属路由/委派/记忆规范（`fresh` 子代理跳过，详见 [decisions.md](decisions.md) 第 8 节）。
 
-`1.7.0` 的破坏性变更：移除了安装/更新遥测与 `enableInstallTelemetry` 设置项（及 `PI_TELEMETRY`），本项目配置与导出器已同步移除该键；此前 `1.6.1` 将 `showCacheMissNotices` 拆为 `notices.cacheMisses / cacheWarming / compactionCosts / reasoningDrops`，导出器继续按 Pi 的解析顺序合成这四项。
+`1.8.0` 变更要点：修复 `deepseek-flash` 提示词更新破坏缓存前缀问题（#12658）、新增 `pi.appendUsage()` 与无状态 MCP `2026-07-28`；Windows Git Bash 下的 `getShellConfig()` 改为 `commandTransport: "env"`，`SessionManager.create()` 改为惰性建目录，`openrouter-images` 拆分为 `openrouter-chat-images` 与 `POST /images`（均不影响本配置常规路径）。此前 `1.7.0` 移除了 `enableInstallTelemetry`，`1.6.1` 将 `showCacheMissNotices` 拆为 `notices.*` 四项。
 
-### Magic Context `0.49.87`
-相对 `0.49.76` 包含 11 个 patch（均标注无数据库 schema 迁移），重点修复 Pi 退出时本地 embedding 计算偶发崩溃（`v0.49.85`）以及 Pi/OpenCode 端到端稳定性问题（`v0.49.87`），并延续此前无迁移升级与摘要防膨胀修复。
+### Magic Context `0.49.110`
+相对 `0.49.87` 包含 19 个 patch（上游均标注无需数据库 schema 迁移），重点修复隐藏子会话（historian/dreamer）消息改走 stdin 而非命令行参数（#1070）、图片会话遇 413 后持续拒发问题、`permanent` 记忆向量回填以及小窗口历史模型提前回退等。
 
 ### `agent-browser` CLI `>=0.45.0` 与 `rtk` `>=1.1.0`
-- `pi-agent-browser-native@0.9.46` 将运行时下限提升至 **`agent-browser >= 0.45.0`**，安装或升级扩展前必须先升级全局 `agent-browser` CLI；
+- `pi-agent-browser-native@0.9.61` 要求 Pi `>=1.8.0` 与 **`agent-browser >= 0.45.0`**，安装或升级扩展前必须先确认全局 `agent-browser` CLI 满足下限；
 - `extensions/rtk.ts` 依赖 `rtk rewrite` 子命令（需 `>=0.23.0`，基准为 `1.1.0`），缺失时自动 fail-open 放行原始 `bash`。
 
 ### 权限系统与自动评审
-- `@gotgenes/pi-permission-system@45.0.0`：依赖 `web-tree-sitter` + `tree-sitter-bash` 做命令 AST 拆解（`45.0.0` 以 `--auto-approve` / `/permission-system:auto-approve` 取代旧 `yolo` 模式），并配合 `commandEffects.rtk` 识别只读 `rtk` 子命令；`path_write` 除保护 `~/.pi/agent/sessions/*`、`~/.pi/agent/memory/*` 外，亦将 `~/.pi/agent/extensions`、`~/.pi/agent/settings.json`、`~/.pi/agent/auth.json`、`~/.config/magpie`、`~/Library/LaunchAgents` 等控制面路径纳入强制人工确认；
+- `@gotgenes/pi-permission-system@46.1.1`：依赖 `web-tree-sitter` + `tree-sitter-bash` 做命令 AST 拆解（`46.0.0` 起停止读取旧版 `pi-permissions.jsonc` 与安装目录内 `config.json`，统一使用 `~/.pi/agent/extensions/pi-permission-system/config.json` 并于 `46.1.0` 支持同目录 `config.local.json` 覆盖；`45.1.0` 起将等待审批状态上报给终端），并配合 `commandEffects.rtk` 识别只读 `rtk` 子命令；`path_write` 除保护 `~/.pi/agent/sessions/*`、`~/.pi/agent/memory/*` 外，亦将 `~/.pi/agent/extensions`、`~/.pi/agent/settings.json`、`~/.pi/agent/auth.json`、`~/.config/magpie`、`~/Library/LaunchAgents` 等控制面路径纳入强制人工确认；
 - `@mzwing/pi-permission-auto-review@1.0.2`：通过 `config/pi-permission-auto-review/config.json` 挂载到 `{{PROVIDER}}` / `{{MODEL_EXEC}}`（生产环境可替换为带多级回退的路由组），使用 `codex` preset，超时或异常时自动 `defer` 给人类；
 - **可选内核沙箱（暂仅支持 macOS）**：若加装独立扩展 `pi-codex-exec`（`v1.4.0`），可通过 `~/.pi/agent/extensions/pi-codex-exec.json` 默认启用 macOS Seatbelt（`/usr/bin/sandbox-exec`）`protect-sensitive` 敏感路径写保护，并在运行中用 `/sandbox [status|on|off]` 热切换（Linux / Windows 暂不支持，保持 `off`）。
 
