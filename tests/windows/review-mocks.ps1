@@ -99,6 +99,7 @@ foreach ($name in @('Invoke-StepPackages', 'Invoke-StepSummary', 'Invoke-StepDoc
 }
 function Invoke-Captured {
     param($Label,$FilePath,$Arguments)
+    if ($Label -eq 'onnx') { return [pscustomobject]@{exit=0;text='{"ok":true}'} }
     if ($FilePath -eq 'node') { return [pscustomobject]@{exit=1;text='{"counts":{"PASS":0,"WARN":0,"FAIL":0},"results":[]}'} }
     Assert-True ($FilePath -eq 'pi' -and $Arguments[0] -eq 'install') 'unexpected native command in package step'
     $script:packageCalls += $Arguments[1]
