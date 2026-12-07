@@ -11,9 +11,9 @@
 # writes $OUT/<step>.json plus $OUT/run.log, so a timeout still leaves evidence.
 #
 # Steps
-#   prereq     record the distro, install Node 24.22.3 from nodejs.org when the distro
-#              has something else (tarball + SHASUMS256.txt check, no root needed), make
-#              sure git exists, install Pi 1.5.2 with npm install -g --ignore-scripts.
+#   prereq     record the distro, install the manifest-pinned Node from nodejs.org when
+#              the distro has something else (tarball + SHASUMS256.txt check, no root
+#              needed), make sure git exists, install the manifest-pinned Pi with npm.
 #   render     dry run, --apply, then a second --apply to see whether anything is
 #              re-created. Placeholders point at the stub provider, never a real vendor.
 #   knowledge  clone pi-knowledge at the pinned base, apply the four patches with git am,
@@ -41,7 +41,8 @@ stub_timeout=90
 skip_knowledge=0
 committer_name=''
 committer_email=''
-node_version='24.22.3'
+node_version=''
+pi_version=''
 
 usage() {
     cat <<'USAGE'
@@ -90,6 +91,25 @@ if [ ! -f "$repo/scripts/render.mjs" ]; then
     exit 2
 fi
 repo=$(cd "$repo" && pwd)
+
+manifest_version() {
+    id="$1"
+    if command -v python3 >/dev/null 2>&1; then
+        python3 -c 'import json, sys; m = json.load(open(sys.argv[1], encoding="utf-8")); print(next((c.get("version", "") for c in m.get("components", []) if c.get("id") == sys.argv[2]), ""))' "$repo/manifest.json" "$id"
+    elif command -v node >/dev/null 2>&1; then
+        node -e 'const fs = require("fs"); const m = JSON.parse(fs.readFileSync(process.argv[1], "utf8")); const c = (m.components || []).find(x => x.id === process.argv[2]); console.log(c ? c.version : "");' "$repo/manifest.json" "$id"
+    else
+        echo "neither python3 nor node is available to read manifest.json" >&2
+        return 1
+    fi
+}
+
+node_version=$(manifest_version node)
+pi_version=$(manifest_version pi)
+if [ -z "$node_version" ] || [ -z "$pi_version" ]; then
+    echo "manifest.json missing node ($node_version) or pi ($pi_version) version" >&2
+    exit 2
+fi
 
 stamp=$(date -u +%Y%m%d-%H%M%S)
 if [ -z "$out" ]; then
@@ -186,15 +206,15 @@ load_env_file() {
 }
 
 ensure_pi() {
-    if command -v pi >/dev/null 2>&1 && [ "$(pi --version 2>/dev/null | tr -d '\r')" = "1.5.2" ]; then
-        log '[prereq] pi already 1.5.2'
+    if command -v pi >/dev/null 2>&1 && [ "$(pi --version 2>/dev/null | tr -d '\r')" = "$pi_version" ]; then
+        log "[prereq] pi already $pi_version"
         return 0
     fi
-    log '[prereq] installing pi 1.5.2 with npm -g --ignore-scripts'
-    npm install -g --ignore-scripts @earendil-works/pi-coding-agent@1.5.2 >>"$log_file" 2>&1
+    log "[prereq] installing pi $pi_version with npm -g --ignore-scripts"
+    npm install -g --ignore-scripts "@earendil-works/pi-coding-agent@$pi_version" >>"$log_file" 2>&1
     version=$(pi --version 2>/dev/null | tr -d '\r' || true)
     log "[prereq] pi version now: $version"
-    [ "$version" = "1.5.2" ]
+    [ "$version" = "$pi_version" ]
 }
 
 render_args() {

@@ -14,11 +14,11 @@ Pi `1.8.0` 上已验证 `pi-maintenance` 单测 49/49、`verify.mjs` 12 PASS + 1
 
 `1.8.0` 变更要点：修复 `deepseek-flash` 提示词更新破坏缓存前缀问题（#12658）、新增 `pi.appendUsage()` 与无状态 MCP `2026-07-28`；Windows Git Bash 下的 `getShellConfig()` 改为 `commandTransport: "env"`，`SessionManager.create()` 改为惰性建目录，`openrouter-images` 拆分为 `openrouter-chat-images` 与 `POST /images`（均不影响本配置常规路径）。此前 `1.7.0` 移除了 `enableInstallTelemetry`，`1.6.1` 将 `showCacheMissNotices` 拆为 `notices.*` 四项。
 
-### Magic Context `0.49.125`
+### Magic Context `0.49.x`（精确锁版本见 `manifest.json`）
 相对 `0.49.110` 包含 15 个 patch（上游均标注无需数据库 schema 迁移），重点修复 Pi 上单大图会话恢复阻塞同机其他会话（`v0.49.120`）、降低长推理会话每轮 SQLite 写入（`v0.49.123`）、修复 clone 会话丢失父历史（`v0.49.122`）、多会话并发首启冲突（`v0.49.116`）以及思考块签名拒发问题（`v0.49.121`）。
 
 ### `agent-browser` CLI `>=0.45.0` 与 `rtk` `>=1.1.0`
-- `pi-agent-browser-native@0.9.65` 要求 Pi `>=1.8.0` 与 **`agent-browser >= 0.45.0`**，安装或升级扩展前必须先确认全局 `agent-browser` CLI 满足下限；
+- `pi-agent-browser-native`（`>=0.9.46`，精确锁版本见 `manifest.json`）要求 Pi `>=1.8.0` 与 **`agent-browser >= 0.45.0`**，安装或升级扩展前必须先确认全局 `agent-browser` CLI 满足下限；
 - `extensions/rtk.ts` 依赖 `rtk rewrite` 子命令（需 `>=0.23.0`，基准为 `1.1.0`），缺失时自动 fail-open 放行原始 `bash`。
 
 ### 权限系统与自动评审

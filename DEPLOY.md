@@ -258,6 +258,8 @@ PowerShell 的单引号让 `$BRAVE_API_KEY` 保持引用文本，不会被当前
 
 ## 5. 安装插件（必须先渲染）
 
+> 各组件精确锁定版本以 [manifest.json](manifest.json) 为唯一权威源；若下文命令中的小版本号滞后，以 `manifest.json` 的 `source` 字段为准。
+
 ```sh
 pi install npm:pi-web-access@0.48.0
 pi install npm:pi-agent-browser-native@0.9.65
@@ -382,7 +384,7 @@ pi install npm:@cortexkit/pi-magic-context@0.49.125
 node "$REPO/scripts/deploy-check.mjs" mc-version
 ```
 
-**期望**：0.49.125；配置已在步骤 4 随 core,memory 渲染。此时磁盘 16 个 npm 包、settings 声明 17 项；本地 pi-knowledge 未装，**不运行 doctor 或 pi list，等 9.3 完成再查**。
+**期望**：版本与 `manifest.json` 中的 `pi-magic-context` 一致；配置已在步骤 4 随 core,memory 渲染。此时磁盘 16 个 npm 包、settings 声明 17 项；本地 pi-knowledge 未装，**不运行 doctor 或 pi list，等 9.3 完成再查**。
 
 三参数：`execute_threshold_tokens.default=400000`（小窗口钳至 90%）、`memory.injection_budget_tokens=3000`、`historian_timeout_ms=600000`。理由见 [decisions.md](docs/decisions.md)。MC 的 `pi.subagent_extensions: []` 保持 historian 子进程不载普通扩展。
 
@@ -508,7 +510,7 @@ agent-browser install
 # Linux 系统库缺失时按上游说明选择 agent-browser install --with-deps
 ```
 
-**期望**：CLI 0.45.0（`pi-agent-browser-native@0.9.65` 要求 `≥0.45.0`）且位于扩展解析的同一 Node 树。安装 CLI 不等于已下载浏览器。
+**期望**：CLI ≥0.45.0（满足 `pi-agent-browser-native` 下限要求，精确锁版本见 `manifest.json`）且位于扩展解析的同一 Node 树。安装 CLI 不等于已下载浏览器。
 **失败怎么办**：随后用 `tools.agent_browser({args:["doctor"]})` 验证 open/snapshot/close。mise 的 node/24 别名可能随新版本漂移。原生 Windows 的会话锁、恢复与 Electron 有上游限制（上游自述 best-effort），必须单独验收，并如实呈现 Electron unsupported 之类的结论，不能只以“能启动”当通过。
 
 ## 11. magpie 模块（必装）

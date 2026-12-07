@@ -1,0 +1,119 @@
+name: Release and Pages CD
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag to publish (only when triggered manually)"
+        required: false
+        default: ""
+      deploy_pages_only:
+        description: "Deploy GitHub Pages only (skip creating a GitHub Release)"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+jobs:
+  verify-e2e:
+    if: ${{ inputs.deploy_pages_only != true }}
+    uses: ./.github/workflows/e2e-matrix.yml
+    with:
+      modules: "core,memory"
+
+  publish-release:
+    needs: verify-e2e
+    if: ${{ inputs.deploy_pages_only != true && (startsWith(github.ref, 'refs/tags/v') || inputs.tag != '') }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Download cross-platform evidence artifacts
+        uses: actions/download-artifact@v4
+        with:
+          path: release-evidence
+
+      - name: Build verification matrix and release bundle
+        shell: bash
+        run: |
+          mkdir -p dist-release
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+
+          ev_root = Path("release-evidence")
+          manifest = json.loads(Path("manifest.json").read_text(encoding="utf-8"))
+          matrix = {"generatedFromRun": "${{ github.run_id }}", "platforms": {}}
+          for plat in ["linux-x64", "win32-x64", "darwin-arm64"]:
+              summary_path = ev_root / f"evidence-{plat}" / "summary.json"
+              if summary_path.exists():
+                  matrix["platforms"][plat] = json.loads(summary_path.read_text(encoding="utf-8"))
+              else:
+                  matrix["platforms"][plat] = {"ok": False, "note": "summary.json not found"}
+          Path("dist-release/verification-matrix.json").write_text(
+              json.dumps(matrix, indent=2, ensure_ascii=False) + "\n",
+              encoding="utf-8",
+          )
+          lines = [
+              "## Cross-Platform E2E Verification",
+              "",
+              "| Platform | Runner | Modules | Result |",
+              "| --- | --- | --- | --- |",
+          ]
+          for plat, data in matrix["platforms"].items():
+              ok = "PASS" if data.get("ok") else "CHECK"
+              lines.append(f"| `{plat}` | GitHub Actions | `core,memory` | **{ok}** |")
+          lines += [
+              "",
+              "### Core Pinned Versions (`manifest.json`)",
+              "",
+          ]
+          for cid in ["pi", "node", "pi-magic-context", "pi-permission-system", "pi-subagents", "pi-agent-browser-native"]:
+              comp = next((c for c in manifest["components"] if c["id"] == cid), None)
+              if comp:
+                  lines.append(f"- `{cid}`: `{comp['version']}`")
+          Path("dist-release/RELEASE_NOTES.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
+          PY
+          tar -czf dist-release/cross-platform-e2e-evidence.tar.gz -C release-evidence .
+
+      - name: Create or update GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG_NAME: ${{ inputs.tag || github.ref_name }}
+        run: |
+          if gh release view "$TAG_NAME" >/dev/null 2>&1; then
+            gh release upload "$TAG_NAME" dist-release/verification-matrix.json dist-release/cross-platform-e2e-evidence.tar.gz --clobber
+          else
+            gh release create "$TAG_NAME" \
+              dist-release/verification-matrix.json \
+              dist-release/cross-platform-e2e-evidence.tar.gz \
+              --title "$TAG_NAME" \
+              --notes-file dist-release/RELEASE_NOTES.md
+          fi
+
+  deploy-pages:
+    needs: verify-e2e
+    if: ${{ always() && (needs.verify-e2e.result == 'success' || inputs.deploy_pages_only == true) }}
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Upload docs/ Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: docs
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

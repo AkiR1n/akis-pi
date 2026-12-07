@@ -6,10 +6,10 @@
   Steps
     prereq     record OS/PowerShell/user, pick up the bridge proxy from the machine
                environment, set the current-user execution policy to RemoteSigned the way
-               DEPLOY.md asks a user to, install Node 24.22.3 (official MSI, sha256 checked
-               against nodejs.org) and Git for Windows (official release asset) when they
-               are missing, then install Pi 1.5.2 with
-               npm install -g --ignore-scripts @earendil-works/pi-coding-agent@1.5.2.
+               DEPLOY.md asks a user to, install the manifest-pinned Node (official MSI,
+               sha256 checked against nodejs.org) and Git for Windows (official release
+               asset) when they are missing, then install the manifest-pinned Pi with
+               npm install -g --ignore-scripts @earendil-works/pi-coding-agent@<version>.
     render     render core,memory through the PowerShell entry of DEPLOY.md: a dry run,
                then --apply, then a second --apply to see whether anything is re-created.
                Placeholder values point at the stub provider, never at a real vendor.
@@ -178,8 +178,19 @@ function Get-NodeVersionText {
     try { return ((& $node.Source --version) | Out-String).Trim() } catch { return '' }
 }
 
+function Get-ManifestComponentVersion {
+    param([Parameter(Mandatory = $true)][string]$Id)
+    $manifestPath = Join-Path $script:RepoFull 'manifest.json'
+    $manifest = Get-Content -LiteralPath $manifestPath -Raw -Encoding UTF8 | ConvertFrom-Json
+    $match = @($manifest.components | Where-Object { $_.id -eq $Id } | Select-Object -First 1)
+    if ($match.Count -eq 0 -or [string]::IsNullOrWhiteSpace([string]$match[0].version)) {
+        throw ('manifest.json is missing a version for component: ' + $Id)
+    }
+    return [string]$match[0].version
+}
+
 function Install-Node {
-    $wanted = '24.22.3'
+    $wanted = Get-ManifestComponentVersion -Id 'node'
     $file = 'node-v' + $wanted + '-x64.msi'
     $base = 'https://nodejs.org/dist/v' + $wanted
     $work = Join-Path $env:TEMP ('akis-pi-node-' + $script:Stamp)
@@ -286,12 +297,13 @@ function Install-VCRuntime {
 }
 
 function Install-Pi {
-    $record = [ordered]@{ wanted = '1.5.2'; before = ''; installExit = -1; after = ''; path = ''; error = '' }
+    $wanted = Get-ManifestComponentVersion -Id 'pi'
+    $record = [ordered]@{ wanted = $wanted; before = ''; installExit = -1; after = ''; path = ''; error = '' }
     try {
         $before = Invoke-Captured -Label 'pi-before' -FilePath 'pi' -Arguments @('--version')
         $record.before = $before.text.Trim()
-        if ($record.before -ne '1.5.2') {
-            $install = Invoke-Captured -Label 'pi-install' -FilePath 'npm' -Arguments @('install', '-g', '--ignore-scripts', '@earendil-works/pi-coding-agent@1.5.2')
+        if ($record.before -ne $wanted) {
+            $install = Invoke-Captured -Label 'pi-install' -FilePath 'npm' -Arguments @('install', '-g', '--ignore-scripts', ('@earendil-works/pi-coding-agent@' + $wanted))
             $record.installExit = $install.exit
             if ($install.exit -ne 0) { throw ('npm install -g exited ' + $install.exit) }
         }
@@ -300,7 +312,7 @@ function Install-Pi {
         $record.after = $after.text.Trim()
         $found = Get-Command pi -ErrorAction SilentlyContinue
         if ($null -ne $found) { $record.path = [string]$found.Source }
-        if ($record.after -ne '1.5.2') { throw ('pi reports "' + $record.after + '", expected 1.5.2') }
+        if ($record.after -ne $wanted) { throw ('pi reports "' + $record.after + '", expected ' + $wanted) }
     } catch {
         $record.error = $_.Exception.Message
         Write-GuestLog ('[pi][error] ' + $record.error)
@@ -349,10 +361,12 @@ function Invoke-StepPrereq {
     $record.proxy = $script:ProxyUrl
 
     try {
+        $wantedNode = Get-ManifestComponentVersion -Id 'node'
+        $wantedNodeTag = 'v' + $wantedNode
         Refresh-ProcessPath
         $nodeVersion = Get-NodeVersionText
-        if ($nodeVersion -ne 'v24.22.3') {
-            Write-GuestLog ('[prereq] node is "' + $nodeVersion + '"; installing 24.22.3')
+        if ($nodeVersion -ne $wantedNodeTag) {
+            Write-GuestLog ('[prereq] node is "' + $nodeVersion + '"; installing ' + $wantedNode)
             $nodeRecord = Install-Node
             if (-not [string]::IsNullOrEmpty([string]$nodeRecord.error)) { throw ('node install: ' + $nodeRecord.error) }
         }
@@ -360,7 +374,7 @@ function Invoke-StepPrereq {
         $record.node = Get-NodeVersionText
         $npm = Get-Command npm -ErrorAction SilentlyContinue
         if ($null -ne $npm) { $record.npm = ((& $npm.Source --version) | Out-String).Trim() } else { $record.npm = 'missing' }
-        if ($record.node -ne 'v24.22.3') { throw ('node is "' + $record.node + '", expected v24.22.3') }
+        if ($record.node -ne $wantedNodeTag) { throw ('node is "' + $record.node + '", expected ' + $wantedNodeTag) }
         if ($record.npm -eq 'missing') { throw 'npm is missing after the node install' }
 
         $git = Get-Command git -ErrorAction SilentlyContinue

@@ -9,7 +9,7 @@
 | 文件 | 运行位置 | 作用 |
 | --- | --- | --- |
 | `run.ps1` | 宿主（管理员 PowerShell 5.1 / 7） | 一次调用做一件事：恢复检查点、开机、建桥、拷 payload、执行 guest 步骤、回收证据、撤桥、关机 |
-| `guest-deploy.ps1` | 虚拟机内 | 装 Node 24.22.3 与 Git for Windows、装 Pi 1.5.2、渲染、构建 pi-knowledge、安装所选插件、无 key stub、doctor |
+| `guest-deploy.ps1` | 虚拟机内 | 动态读取 `manifest.json` 安装锁定版 Node、Git for Windows 与 Pi，渲染、构建 pi-knowledge、安装所选插件、无 key stub、doctor |
 | `session.ps1` | 宿主 | 按 dev/smoke 场景执行完整一轮；finally 内独立收证据、撤桥、停机、恢复返回检查点 |
 | `review-mocks.ps1` | 任意 Windows 终端 | 语法与隔离 mock 回归，不调用 Hyper-V、网络规则或 Pi |
 

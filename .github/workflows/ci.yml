@@ -1,0 +1,55 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  unit-and-hygiene:
+    name: Test (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Read manifest Node version
+        id: manifest
+        shell: bash
+        run: |
+          NODE_VER=$(python3 -c 'import json; m=json.load(open("manifest.json")); print(next(c["version"] for c in m["components"] if c["id"]=="node"))' 2>/dev/null || node -e 'const m=require("./manifest.json"); console.log(m.components.find(c=>c.id==="node").version)')
+          echo "node_version=$NODE_VER" >> "$GITHUB_OUTPUT"
+
+      - name: Setup Node ${{ steps.manifest.outputs.node_version }}
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ steps.manifest.outputs.node_version }}
+
+      - name: Run hygiene and version consistency check
+        run: node scripts/ci-check.mjs
+
+      - name: Run unit and integration test suite
+        run: node --test scripts/test/*.test.mjs
+
+      - name: Check POSIX E2E script syntax (Linux/macOS)
+        if: runner.os != 'Windows'
+        shell: bash
+        run: bash -n tests/wsl/run.sh
+
+      - name: Run PowerShell 5.1 syntax and mock regression (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File tests/windows/review-mocks.ps1

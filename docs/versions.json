@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "verifiedOn": {
+    "os": "macOS 27.2.1",
+    "arch": "arm64",
+    "pi": "1.8.0",
+    "node": "v24.22.3"
+  },
+  "components": {
+    "pi": "1.8.0",
+    "node": "24.22.3",
+    "rtk": "1.1.0",
+    "pi-magic-context": "0.49.125",
+    "pi-knowledge": "0.15.0+patches",
+    "pi-web-access": "0.48.0",
+    "pi-atelier": "0.22.0",
+    "pi-native-questions": "0.2.0",
+    "pi-powerpoint": "1.0.0",
+    "pi-subagents": "0.90.0",
+    "pi-compact-tools": "0.18.0",
+    "pi-mobile": "0.4.0",
+    "pi-computer-use": "0.5.1",
+    "pi-away": "0.1.4",
+    "pi-mox": "0.5.0",
+    "pi-schedule": "0.6.1",
+    "vision": "0.5.3",
+    "pi-permission-system": "46.1.1",
+    "pi-permission-auto-review": "1.0.2",
+    "pi-agent-browser-native": "0.9.65",
+    "herdr": "integration 9",
+    "ego-lite": "unpinned",
+    "agent-browser": "0.45.0",
+    "magpie": "0.1.3788",
+    "pdf-parse": "1.28.2"
+  }
+}

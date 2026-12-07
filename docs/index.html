@@ -1932,10 +1932,93 @@ if (typeof ResizeObserver !== "undefined") {
 const urlParam = new URLSearchParams(location.search).get("explode");
 if (urlParam && Object.hasOwn(domainMap(), urlParam)) explodedId = urlParam;
 
+const DIR_NAME_TO_MANIFEST_ID = {
+  "akis-pi": "pi",
+  "pi-subagents": "pi-subagents",
+  "pi-permission-system": "pi-permission-system",
+  "pi-permission-auto-review": "pi-permission-auto-review",
+  "@cortexkit/pi-magic-context": "pi-magic-context",
+  "pi-atelier": "pi-atelier",
+  "pi-compact-tools": "pi-compact-tools",
+  "pi-native-questions": "pi-native-questions",
+  "@getpipher/vision": "vision",
+  "pi-mobile": "pi-mobile",
+  "pi-away": "pi-away",
+  "pi-web-access": "pi-web-access",
+  "pi-agent-browser-native": "pi-agent-browser-native",
+  "pi-computer-use": "pi-computer-use",
+  "pi-powerpoint": "pi-powerpoint",
+  "pi-mox": "pi-mox",
+  "pi-schedule": "pi-schedule"
+};
+
+function applyManifestVersions(data) {
+  const v = data && data.components;
+  if (!v || typeof v !== "object") return;
+  const piV = v.pi;
+  const mcV = v["pi-magic-context"];
+  const abNativeV = v["pi-agent-browser-native"];
+  const abCliV = v["agent-browser"];
+  for (const locale of ["en", "zh"]) {
+    const c = CONTENT[locale];
+    if (!c) continue;
+    if (piV) {
+      c.brandSub = `· Pi ${piV}`;
+      if (mcV) {
+        c.ui.footLeft = locale === "en"
+          ? `Pi ${piV} · Magic Context ${mcV} · Source: <a href="${REPO_URL}" target="_blank" rel="noopener">akis-pi</a>`
+          : `Pi ${piV} · Magic Context ${mcV} · 仓库：<a href="${REPO_URL}" target="_blank" rel="noopener">akis-pi</a>`;
+      }
+    }
+    if (mcV) {
+      if (c.stories?.memory?.text) c.stories.memory.text = c.stories.memory.text.replace(/Magic Context \d+\.\d+\.\d+/g, `Magic Context ${mcV}`);
+      const memDom = c.domains.find(d => d.id === "memory");
+      if (memDom) {
+        memDom.sub = memDom.sub.replace(/MC \d+\.\d+\.\d+/g, `MC ${mcV}`);
+        const mcChild = memDom.children.find(ch => ch.id === "mem-mc");
+        if (mcChild) mcChild.name = mcChild.name.replace(/Magic Context \d+\.\d+\.\d+/g, `Magic Context ${mcV}`);
+      }
+    }
+    if (abNativeV) {
+      const ifDom = c.domains.find(d => d.id === "interface");
+      const capChild = ifDom && ifDom.children.find(ch => ch.id === "if-cap");
+      if (capChild && Array.isArray(capChild.bullets)) {
+        capChild.bullets = capChild.bullets.map(b => b
+          .replace(/pi-agent-browser-native \d+\.\d+\.\d+/g, `pi-agent-browser-native ${abNativeV}`)
+          .replace(/agent-browser CLI \d+\.\d+\.\d+/g, abCliV ? `agent-browser CLI ${abCliV}` : "$&"));
+      }
+    }
+    for (const item of c.directory) {
+      const id = DIR_NAME_TO_MANIFEST_ID[item.name];
+      if (!id || !v[id]) continue;
+      item.ver = id === "pi" ? `Pi ${v[id]}` : `v${v[id]}`;
+      if (id === "pi-agent-browser-native" && abCliV) {
+        item.desc = item.desc.replace(/agent-browser CLI \d+\.\d+\.\d+/g, `agent-browser CLI ${abCliV}`);
+      }
+    }
+  }
+}
+
+async function hydrateVersionsFromJson() {
+  try {
+    const res = await fetch("./versions.json", { cache: "no-cache" });
+    if (!res.ok) return;
+    const data = await res.json();
+    applyManifestVersions(data);
+    applyChrome();
+    renderStage();
+    renderDir(document.getElementById("dirSearch").value);
+    if (modalDomainId && modalChildId) openModal(modalDomainId, modalChildId);
+  } catch {
+    // Offline file:// fallback keeps built-in baseline strings without error.
+  }
+}
+
 syncThemeAssets();
 applyChrome();
 renderStage();
 renderDir();
+hydrateVersionsFromJson();
 </script>
 </body>
 </html>
