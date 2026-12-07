@@ -24,7 +24,7 @@ flowchart TD
     CM --> SHELL[Shell: bash + rtk.ts rewrite]
     SHELL & SUB --> PERM[Permission Gate: pi-permission-system 46.1.1<br/>AST rules + external_directory/path_write guards]
     PERM --> REV[Auto-Review: pi-permission-auto-review 1.0.2]
-    PI --> MEM1[Project Memory & Compaction: Magic Context 0.49.110]
+    PI --> MEM1[Project Memory & Compaction: Magic Context 0.49.125]
     PI --> MEM2[Personal Knowledge: resident-memory + pi-knowledge 0.15.0 + 4 patches]
     PI --> MG[Magpie Gateway: model routing, redaction, media & skill router]
 ```
@@ -62,7 +62,7 @@ flowchart TD
 | Module | Contents | Recommendation | Docs |
 | --- | --- | --- | --- |
 | **core** | `settings.json`, `AGENTS.md`, `APPEND_SYSTEM.md`, 5 subagent roles, `compact-tools.json`, `pi-permission-system` + `pi-permission-auto-review` configs, `web-search.json`, `rtk.ts` | Required | [DEPLOY.md](DEPLOY.md) |
-| **memory** | Magic Context `0.49.110`, `resident-memory.ts`, `RESIDENT.template.md`, `pi-knowledge` `0.15.0` + 4 patches (optional QML grammar) | Required | [modules/memory](modules/memory/README.md) |
+| **memory** | Magic Context `0.49.125`, `resident-memory.ts`, `RESIDENT.template.md`, `pi-knowledge` `0.15.0` + 4 patches (optional QML grammar) | Required | [modules/memory](modules/memory/README.md) |
 | **magpie** | Magpie gateway extension, `mcp.json.example`, routing & redaction guide | Required | [modules/magpie](modules/magpie/README.md) |
 | **macos** | `herdr-agent-state.ts`, `herdr-question-blocked.ts`, `ego-gc.ts` (darwin only) | Required on macOS | [modules/macos](modules/macos/README.md) |
 | **pdf** | Local PyMuPDF PDF → Markdown endpoint + launchd / systemd / Windows task adapters | Optional | [modules/pdf](modules/pdf/README.md) |
@@ -75,7 +75,7 @@ flowchart TD
 
 - **Primary maintenance target**: Guaranteed and actively tested on **macOS arm64**; WSL2 / Windows / Linux follow the support table above.
 - **Permission gate defaults**: `settings.json` sets `defaultProjectTrust: "always"` and relies on `pi-permission-system` + `pi-permission-auto-review` for command/path gating. Review `config/pi-permission-system/config.json` and `config/pi-permission-auto-review/config.json` to match your own sensitive paths before enabling auto-review.
-- **External CLIs**: `agent-browser` CLI (`>=0.45.0` for `pi-agent-browser-native@0.9.61`) and `rtk` (`>=1.1.0`) are installed separately.
+- **External CLIs**: `agent-browser` CLI (`>=0.45.0` for `pi-agent-browser-native@0.9.65`) and `rtk` (`>=1.1.0`) are installed separately.
 - **Scope**: This repository delivers a clean, repeatable initial setup. Track ongoing upgrades and rollback snapshots in your own local maintenance repo using [docs/upgrade.md](docs/upgrade.md).
 
 ## Repository Layout
