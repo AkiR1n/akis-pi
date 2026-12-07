@@ -125,10 +125,20 @@ function Invoke-Captured {
 }
 
 function Refresh-ProcessPath {
+    $currentParts = @(([string]$env:PATH -split ';') | Where-Object { -not [string]::IsNullOrWhiteSpace($_) })
     $machinePath = [Environment]::GetEnvironmentVariable('Path', 'Machine')
     $userPath = [Environment]::GetEnvironmentVariable('Path', 'User')
-    $joined = @($machinePath, $userPath) | Where-Object { -not [string]::IsNullOrEmpty($_) }
-    if ($joined.Count -gt 0) { $env:PATH = ($joined -join ';') }
+    $regParts = @((@($machinePath, $userPath) -join ';') -split ';' | Where-Object { -not [string]::IsNullOrWhiteSpace($_) })
+    $seen = @{}
+    $merged = New-Object System.Collections.ArrayList
+    foreach ($part in ($currentParts + $regParts)) {
+        $key = $part.TrimEnd('\').ToLowerInvariant()
+        if (-not $seen.ContainsKey($key)) {
+            $seen[$key] = $true
+            [void]$merged.Add($part)
+        }
+    }
+    if ($merged.Count -gt 0) { $env:PATH = ($merged -join ';') }
     $npmBin = Join-Path $env:APPDATA 'npm'
     if ((Test-Path -LiteralPath $npmBin) -and ($env:PATH -notlike ('*' + $npmBin + '*'))) {
         $env:PATH = $env:PATH + ';' + $npmBin
@@ -470,9 +480,10 @@ function Invoke-StepRender {
         $record.files = @($expected | ForEach-Object { [ordered]@{ path = $_; exists = (Test-Path -LiteralPath $_) } })
         $missing = @($record.files | Where-Object { -not $_.exists })
         if ($missing.Count -gt 0) { throw ('rendered files missing: ' + (($missing | ForEach-Object { $_.path }) -join ', ')) }
+        $expectedRoles = @(Get-ChildItem -LiteralPath (Join-Path $script:RepoFull 'config\agents') -Filter '*.md' -ErrorAction SilentlyContinue).Count
         $agentFiles = @(Get-ChildItem -LiteralPath (Join-Path $AgentDir 'agents') -Filter '*.md' -ErrorAction SilentlyContinue)
         $record.agentFiles = $agentFiles.Count
-        if ($agentFiles.Count -lt 8) { throw ('expected 8 role files, found ' + $agentFiles.Count) }
+        if ($expectedRoles -lt 1 -or $agentFiles.Count -lt $expectedRoles) { throw ('expected ' + $expectedRoles + ' role files, found ' + $agentFiles.Count) }
         $record.ok = $true
     } catch {
         $record.error = $_.Exception.Message

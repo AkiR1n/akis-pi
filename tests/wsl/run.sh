@@ -283,7 +283,21 @@ step_prereq() {
 step_render() {
     load_env_file
     log '[render] dry run'
-    mapfile -d '' -t args < <(render_args)
+    local args=(
+        "$repo/scripts/render.mjs"
+        --home "$HOME"
+        --agent-dir "$agent_dir"
+        --modules "$modules"
+        --strict
+        --set PROVIDER=stub
+        --set MODEL=stub-model
+        --set MODEL_EXEC=stub-model
+        --set MODEL_REVIEW=stub-model
+        --set MODEL_PLAN=stub-model
+        --set MODEL_HISTORIAN=stub-model
+        --set 'BRAVE_KEY_REF=$BRAVE_API_KEY'
+        --set 'BOCHA_KEY_REF=$BOCHA_API_KEY'
+    )
     if ! node "${args[@]}" >>"$log_file" 2>&1; then
         write_json render ok=false error='dry run failed'
         return 1
@@ -306,13 +320,14 @@ step_render() {
             missing="$missing .config/cortexkit/magic-context.jsonc"
         fi
     fi
+    expected_roles=$(ls -1 "$repo/config/agents" 2>/dev/null | grep -c '\.md$' || true)
     roles=$(ls -1 "$agent_dir/agents" 2>/dev/null | grep -c '\.md$' || true)
     if [ -n "$missing" ]; then
         write_json render ok=false error="missing files:$missing"
         return 1
     fi
-    if [ "$roles" -lt 8 ]; then
-        write_json render ok=false error="expected 8 role files, found $roles"
+    if [ "$expected_roles" -lt 1 ] || [ "$roles" -lt "$expected_roles" ]; then
+        write_json render ok=false error="expected $expected_roles role files, found $roles"
         return 1
     fi
     write_json render \
