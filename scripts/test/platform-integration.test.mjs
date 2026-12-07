@@ -6,6 +6,7 @@ import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 
 const root = path.resolve(import.meta.dirname, '../..');
+const manifestPiVersion = JSON.parse(fs.readFileSync(path.join(root, 'manifest.json'), 'utf8')).components.find((c) => c.id === 'pi').version;
 const values = { PROVIDER: 'example', MODEL: 'main', MODEL_EXEC: 'exec', MODEL_REVIEW: 'review', MODEL_PLAN: 'plan', MODEL_HISTORIAN: 'history', BRAVE_KEY_REF: '$BRAVE_API_KEY', BOCHA_KEY_REF: '$' + '{BOCHA_API_KEY}' };
 function fixture(t) {
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'akis-platform-'));
@@ -28,7 +29,7 @@ test('native win32 renders core/memory/pdf and doctor invokes a real npm cmd shi
   assert.match(result.stdout, /platform\s+win32/);
   const cli = path.join(f.tmp, 'fake-cli.mjs');
   const shim = path.join(f.tmp, 'pi.cmd');
-  fs.writeFileSync(cli, 'if(process.argv[2]!=="--version")process.exit(9);console.log("1.5.2");');
+  fs.writeFileSync(cli, `if(process.argv[2]!=="--version")process.exit(9);console.log(${JSON.stringify(manifestPiVersion)});`);
   fs.writeFileSync(shim, '@ECHO off\r\n"%_prog%" "%dp0%\\fake-cli.mjs" %*\r\n');
   const report = spawnSync(process.execPath, [path.join(root, 'scripts/doctor.mjs'), '--home', f.home, '--agent-dir', f.agent, '--modules', 'core,memory,pdf', '--pi-command', shim, '--json'], { env: f.env, encoding: 'utf8' });
   const output = JSON.parse(report.stdout);
@@ -112,7 +113,7 @@ test('CJK/space repository location renders correctly; doctor reads BOM and repo
   }
   const cli = path.join(f.tmp, '假 Pi.mjs');
   const calls = path.join(f.tmp, 'calls.jsonl');
-  fs.writeFileSync(cli, 'import fs from "node:fs";fs.appendFileSync('+JSON.stringify(calls)+',JSON.stringify(process.argv.slice(2))+"\\n");if(process.argv[2]!=="--version")process.exit(9);console.log("1.5.2");');
+  fs.writeFileSync(cli, 'import fs from "node:fs";fs.appendFileSync('+JSON.stringify(calls)+',JSON.stringify(process.argv.slice(2))+"\\n");if(process.argv[2]!=="--version")process.exit(9);console.log('+JSON.stringify(manifestPiVersion)+');');
   const before = read(path.join(f.agent, 'settings.json'));
   const sentinel = 'synthetic-env-value-do-not-emit';
   const report = spawnSync(process.execPath, [path.join(repo, 'scripts/doctor.mjs'), '--home', f.home, '--agent-dir', f.agent, '--modules', 'core,memory,pdf', '--pi-command', cli, '--json'], { env: { ...f.env, BRAVE_API_KEY: sentinel }, encoding: 'utf8' });
