@@ -97,7 +97,8 @@ test('stub-resident checks every system prompt and refuses absent or user-only f
   assert.equal(run().status, 1);
 });
 
-const expectedTools = ['ask_user_question', 'codemode', 'contact_supervisor', 'subagent', 'subagent_supervisor', 'tool_search'];
+const requiredTools = ['ask_user_question', 'codemode', 'contact_supervisor', 'subagent', 'subagent_supervisor'];
+const expectedTools = [...requiredTools, 'tool_search'];
 function stubFixture(t) {
   const agent = fs.mkdtempSync(path.join(os.tmpdir(), 'akis-stub-check-'));
   t.after(() => fs.rmSync(agent, { recursive: true, force: true }));
@@ -111,9 +112,9 @@ function stubFixture(t) {
   };
 }
 
-test('stub-requests accepts exactly six direct tools in any order through either log entry point', (t) => {
+test('stub-requests accepts required codemode tools (with or without optional tool_search) in any order', (t) => {
   const f = stubFixture(t);
-  f.write([[...expectedTools].reverse(), expectedTools]);
+  f.write([[...requiredTools].reverse(), expectedTools]);
   for (const explicit of [false, true]) {
     const result = f.run(explicit);
     assert.equal(result.status, 0, result.stderr);
@@ -157,5 +158,5 @@ test('stub-requests rejects empty logs and checks requests after the first', (t)
   const later = f.run();
   assert.equal(later.status, 1);
   assert.match(later.stdout, /request 2 actual tools: \[\]/);
-  assert.ok(later.stderr.includes('request 2 missing tools: ' + JSON.stringify(expectedTools)));
+  assert.ok(later.stderr.includes('request 2 missing tools: ' + JSON.stringify(requiredTools)));
 });

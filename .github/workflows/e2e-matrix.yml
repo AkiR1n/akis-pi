@@ -120,6 +120,8 @@ jobs:
         env:
           MODULES: ${{ inputs.modules || 'core,memory' }}
           EVIDENCE_DIR: ${{ runner.temp }}\akis-e2e-win32-x64
+          ONNXRUNTIME_NODE_INSTALL: skip
+          ONNXRUNTIME_NODE_INSTALL_CUDA: skip
         run: |
           $ErrorActionPreference = 'Stop'
           New-Item -ItemType Directory -Force -Path $env:EVIDENCE_DIR | Out-Null
