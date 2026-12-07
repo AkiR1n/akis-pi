@@ -6,13 +6,21 @@
     },
     "external_directory_write": {
       "*": "ask",
+      "~/.pi": "allow",
       "~/.pi/*": "allow",
+      "~/.config": "allow",
       "~/.config/*": "allow",
+      "~/Library/LaunchAgents": "allow",
       "~/Library/LaunchAgents/*": "allow",
+      "/tmp": "allow",
       "/tmp/*": "allow",
+      "/private/tmp": "allow",
       "/private/tmp/*": "allow",
+      "/private/var/folders": "allow",
       "/private/var/folders/*": "allow",
+      "~/.cache": "allow",
       "~/.cache/*": "allow",
+      "~/.local": "allow",
       "~/.local/*": "allow"
     },
     "path_write": {
@@ -24,6 +32,10 @@
       "~/.pi/agent/auth.json": "ask",
       "~/.config/magpie": "ask",
       "~/.config/magpie/*": "ask",
+      "~/.config/magpie/library/skills": "allow",
+      "~/.config/magpie/library/skills/*": "allow",
+      "~/.config/magpie/skill-router": "allow",
+      "~/.config/magpie/skill-router/*": "allow",
       "~/Library/LaunchAgents": "ask",
       "~/Library/LaunchAgents/*": "ask"
     },
@@ -54,16 +66,87 @@
     }
   },
   "commandEffects": {
+    "date": {
+      "effects": "read"
+    },
+    "defaults": {
+      "subcommands": {
+        "read": "read",
+        "read-type": "read",
+        "domains": "read",
+        "find": "read"
+      }
+    },
     "df": {
       "effects": "read"
     },
     "du": {
       "effects": "read"
     },
+    "file": {
+      "effects": "read",
+      "unlessOption": [
+        "-C",
+        "--compile"
+      ]
+    },
+    "git": {
+      "subcommands": {
+        "status": "read",
+        "log": "read",
+        "diff": "read",
+        "show": "read",
+        "rev-parse": "read",
+        "ls-files": "read",
+        "ls-tree": "read",
+        "blame": "read",
+        "grep": "read",
+        "describe": "read",
+        "cat-file": "read",
+        "merge-base": "read",
+        "shortlog": "read"
+      }
+    },
+    "id": {
+      "effects": "read"
+    },
     "jq": {
       "effects": "read"
     },
+    "launchctl": {
+      "subcommands": {
+        "list": "read",
+        "print": "read"
+      }
+    },
+    "lsof": {
+      "effects": "read"
+    },
+    "mdls": {
+      "effects": "read"
+    },
+    "pgrep": {
+      "effects": "read"
+    },
+    "ps": {
+      "effects": "read"
+    },
     "readlink": {
+      "effects": "read"
+    },
+    "sw_vers": {
+      "effects": "read"
+    },
+    "test": {
+      "effects": "read"
+    },
+    "[": {
+      "effects": "read"
+    },
+    "uname": {
+      "effects": "read"
+    },
+    "whoami": {
       "effects": "read"
     },
     "rtk": {
