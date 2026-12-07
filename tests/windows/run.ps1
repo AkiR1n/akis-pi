@@ -468,21 +468,30 @@ function Invoke-Unbridge {
 # ---------------------------------------------------------------------------
 # payload manifest helpers
 # ---------------------------------------------------------------------------
+function Get-PayloadFiles {
+    param(
+        [Parameter(Mandatory = $true)][string]$Dir,
+        [string]$Prefix = ''
+    )
+    foreach ($item in Get-ChildItem -LiteralPath $Dir -Force) {
+        $rel = if ($Prefix -eq '') { $item.Name } else { $Prefix + '/' + $item.Name }
+        if ($item.PSIsContainer) {
+            if ($item.Name -eq '.git' -or $item.Name -eq 'node_modules') { continue }
+            if ($rel -eq 'tests/results' -or $rel -eq 'tests/runs') { continue }
+            Get-PayloadFiles -Dir $item.FullName -Prefix $rel
+        } else {
+            [pscustomobject]@{ Relative = $rel; FullName = $item.FullName; Length = $item.Length }
+        }
+    }
+}
+
 function Get-PayloadManifest {
     param([Parameter(Mandatory = $true)][string]$Root)
     $rootFull = (Resolve-Path -LiteralPath $Root).ProviderPath
     $lines = New-Object System.Collections.ArrayList
-    $files = Get-ChildItem -LiteralPath $rootFull -Recurse -File -Force | Where-Object {
-        $relative = $_.FullName.Substring($rootFull.Length).TrimStart('\', '/')
-        $parts = $relative -split '[\\/]'
-        # tests/results holds local evidence, never part of the payload.
-        -not ($parts -contains '.git') -and -not ($parts -contains 'node_modules') -and
-        -not ($relative -match '^tests[\\/]results') -and -not ($relative -match '^tests[\\/]runs')
-    }
-    foreach ($file in $files) {
-        $relative = $file.FullName.Substring($rootFull.Length).TrimStart('\', '/').Replace('\', '/')
+    foreach ($file in @(Get-PayloadFiles -Dir $rootFull)) {
         $hash = (Get-FileHash -LiteralPath $file.FullName -Algorithm SHA256).Hash.ToLowerInvariant()
-        [void]$lines.Add($relative + '|' + [string]$file.Length + '|' + $hash)
+        [void]$lines.Add($file.Relative + '|' + [string]$file.Length + '|' + $hash)
     }
     $sorted = @($lines | Sort-Object)
     return $sorted
