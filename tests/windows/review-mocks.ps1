@@ -106,11 +106,17 @@ function Invoke-Captured {
 }
 function Write-StepJson { param($Name,$Object) $script:guestResult=$Object }
 $script:RepoFull = (Resolve-Path (Join-Path $root '..\..')).ProviderPath
+$manifest = Get-Content -LiteralPath (Join-Path $script:RepoFull 'manifest.json') -Raw -Encoding UTF8 | ConvertFrom-Json
+$coreCount = 0
 foreach ($Modules in @('core', 'core,memory')) {
     $script:packageCalls = @(); $script:packageExit=0
     Assert-True ((Invoke-StepPackages) -eq 0) 'package step failed'
-    $expected=11; if($Modules -eq 'core,memory'){$expected=12}
-    Assert-True ($script:packageCalls.Count -eq $expected) 'wrong number of plugin installations'
+    $selected = @($Modules -split ',')
+    $expectedSources = @($manifest.components | Where-Object { $selected -contains $_.module -and $_.source -like 'npm:*' -and $_.id -ne 'pi' } | ForEach-Object { $_.source })
+    Assert-True ($expectedSources.Count -gt 0) ('manifest yielded zero packages for ' + $Modules)
+    Assert-True ($script:packageCalls.Count -eq $expectedSources.Count) ('wrong number of plugin installations: got ' + $script:packageCalls.Count + ', expected ' + $expectedSources.Count)
+    Assert-True (($script:packageCalls -join ',') -eq ($expectedSources -join ',')) ('plugin installation list mismatch for ' + $Modules)
+    if ($Modules -eq 'core') { $coreCount = $script:packageCalls.Count } else { Assert-True ($script:packageCalls.Count -gt $coreCount) 'core,memory should install more packages than core' }
 }
 $script:packageExit=1
 Assert-True ((Invoke-StepPackages) -ne 0) 'package install failure was ignored'
