@@ -569,6 +569,7 @@ function Invoke-StepPackages {
         $selected = @($Modules -split ',')
         foreach ($component in $manifest.components) {
             if ($selected -notcontains $component.module -or $component.source -notlike 'npm:*' -or $component.id -eq 'pi') { continue }
+            if ($component.platforms -and ($component.platforms -notcontains 'win32')) { continue }
             $install = Invoke-Captured -Label ('package-' + $component.id) -FilePath 'pi' -Arguments @('install', $component.source)
             $record.packages += [ordered]@{ source = $component.source; exit = $install.exit }
             if ($install.exit -ne 0) { throw ('pi install failed for ' + $component.id) }

@@ -150,6 +150,7 @@ function main() {
   add('PASS', 'platform', platform + '-' + process.arch);
   for (const component of manifest.components || []) {
     if (!enabled.has(component.module)) continue;
+    if (Array.isArray(component.platforms) && !component.platforms.includes(platform)) continue;
     if (!(component.verified || []).includes(platform + '-' + process.arch)) add('WARN', 'platform verification ' + component.id, 'not verified on ' + platform + '-' + process.arch + (platform === 'win32' ? '; native Windows is experimental; WSL2 core+memory is recommended' : ''));
   }
   const invoke = (command, args, options) => {
@@ -214,6 +215,7 @@ function main() {
     // Inspect every selected npm component, even if settings and disk drift together.
     for (const component of manifest.components || []) {
       if (!enabled.has(component.module) || component.id === 'pi' || !component.source.startsWith('npm:')) continue;
+      if (Array.isArray(component.platforms) && !component.platforms.includes(platform)) continue;
       const parsed = parseSource(component.source);
       const actual = installedVersion(agent, parsed.name);
       add(actual ? versionStatus(actual, component.version, component.id === 'pi-magic-context') : 'FAIL',

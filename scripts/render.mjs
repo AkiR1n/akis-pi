@@ -284,21 +284,34 @@ function main() {
         continue;
       }
       let text = source;
-      if (from === 'config/settings.json' && !selected.has('memory')) {
-      // The memory module supplies pi-knowledge and Magic Context; installing either without
-      // the module would leave a package entry pointing at nothing.
+      if (from === 'config/settings.json') {
         const settings = parseJsonc(source);
-        const removed = [];
+        const manifestRaw = read(path.join(ROOT, 'manifest.json'));
+        const manifestComponents = manifestRaw ? (parseJsonc(manifestRaw).components || []) : [];
+        const unsupportedSources = new Set(
+          manifestComponents
+            .filter((c) => Array.isArray(c.platforms) && !c.platforms.includes(platform) && typeof c.source === 'string')
+            .map((c) => c.source.replace(/@[^/@]+$/, '')),
+        );
+        const removedMemory = [];
+        const removedPlatform = [];
         settings.packages = (settings.packages || []).filter((entry) => {
           const name = typeof entry === 'string' ? entry : entry.source;
-          if (name.indexOf('pi-knowledge') >= 0 || name.indexOf('pi-magic-context') >= 0) {
-            removed.push(name);
+          if (!selected.has('memory') && (name.indexOf('pi-knowledge') >= 0 || name.indexOf('pi-magic-context') >= 0)) {
+            removedMemory.push(name);
+            return false;
+          }
+          if (unsupportedSources.has(name.replace(/@[^/@]+$/, ''))) {
+            removedPlatform.push(name);
             return false;
           }
           return true;
         });
-        text = JSON.stringify(settings, null, 2) + '\n';
-        if (removed.length > 0) console.log('memory module not selected, dropped: ' + removed.join(', ') + '\n');
+        if (removedMemory.length > 0 || removedPlatform.length > 0) {
+          text = JSON.stringify(settings, null, 2) + '\n';
+        }
+        if (removedMemory.length > 0) console.log('memory module not selected, dropped: ' + removedMemory.join(', ') + '\n');
+        if (removedPlatform.length > 0) console.log('platform ' + platform + ' unsupported, dropped: ' + removedPlatform.join(', ') + '\n');
       }
       if (from === 'config/settings.json' && (opts.mise || opts.sets.USE_MISE === 'true')) {
         const settings = parseJsonc(text);

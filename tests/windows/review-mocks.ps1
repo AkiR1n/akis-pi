@@ -113,7 +113,7 @@ foreach ($Modules in @('core', 'core,memory')) {
     $script:packageCalls = @(); $script:packageExit=0
     Assert-True ((Invoke-StepPackages) -eq 0) 'package step failed'
     $selected = @($Modules -split ',')
-    $expectedSources = @($manifest.components | Where-Object { $selected -contains $_.module -and $_.source -like 'npm:*' -and $_.id -ne 'pi' } | ForEach-Object { $_.source })
+    $expectedSources = @($manifest.components | Where-Object { $selected -contains $_.module -and $_.source -like 'npm:*' -and $_.id -ne 'pi' -and (-not $_.platforms -or $_.platforms -contains 'win32') } | ForEach-Object { $_.source })
     Assert-True ($expectedSources.Count -gt 0) ('manifest yielded zero packages for ' + $Modules)
     Assert-True ($script:packageCalls.Count -eq $expectedSources.Count) ('wrong number of plugin installations: got ' + $script:packageCalls.Count + ', expected ' + $expectedSources.Count)
     Assert-True (($script:packageCalls -join ',') -eq ($expectedSources -join ',')) ('plugin installation list mismatch for ' + $Modules)
