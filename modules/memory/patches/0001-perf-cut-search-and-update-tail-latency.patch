@@ -1,7 +1,7 @@
 From 6529e3d61cbc4ef57315c8301dec33a4eedf7f6c Mon Sep 17 00:00:00 2001
 From: AkiyamaRin <akir1n@outlook.com>
 Date: Mon, 16 Nov 2026 12:58:43 +0800
-Subject: [PATCH 1/4] perf: cut search and update tail latency
+Subject: [PATCH 1/5] perf: cut search and update tail latency
 
 Search
 - diversifyRankedChunks now maintains a running redundancy maximum instead of

@@ -1,7 +1,7 @@
 From 0dcaf6fc16942c9e253cc37aff89e469fa585dde Mon Sep 17 00:00:00 2001
 From: AkiyamaRin <akir1n@outlook.com>
 Date: Mon, 16 Nov 2026 12:58:43 +0800
-Subject: [PATCH 3/4] fix: address review findings on the performance patch
+Subject: [PATCH 3/5] fix: address review findings on the performance patch
 
 - Take the KB lock and the indexing claim inside the protected region and release
   on every path; a configuration error during setup used to leak the lock file with

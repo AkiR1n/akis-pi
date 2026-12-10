@@ -9,20 +9,20 @@
 ### Node.js `24.22.3`
 **不要使用 `24.19.0–24.21.x`。** 这几个版本在 `ObjectWrap` 清理钩子中存在上游缺陷（`nodejs/node#65446`），当 `pi-knowledge` 的 `better-sqlite3` 在 GC 阶段释放 `Statement` 时会触发 `SIGABRT` 崩溃。WSL2 实测 20 轮 memory 组合在 `24.21.0` 上崩溃 9 轮，切到 `24.22.3` 后为 0 崩溃。Pi 与全局 CLI（如 `agent-browser`）须共用同一 Node 树。
 
-### Pi `1.8.0`
-Pi `1.8.0` 上已验证 `pi-maintenance` 单测 49/49、`verify.mjs` 12 PASS + 1 SKIP、`pi-codex-exec` 单测 30/30、`pi-knowledge` 单测 293/293、配置快照 38/38，以及权限 AST、rtk 改写与 reviewer 路由。`codemode.mode: "only"` 在 `1.8.0` 下保持 6 个直出工具（`ask_user_question`、`codemode`、`contact_supervisor`、`subagent`、`subagent_supervisor`、`tool_search`）。`pi-native-questions@0.2.0` 的 `ask_user_question` 返回结构与 `@mzwing/pi-permission-auto-review` 的可信 `user_interaction` 白名单原生对齐。提示词采用双层结构：`AGENTS.md` 承载共享给主会话与全部子代理的纯英通用底线，`APPEND_SYSTEM.md` 承载主会话专属路由/委派/记忆规范（`fresh` 子代理跳过，详见 [decisions.md](decisions.md) 第 8 节）。
+### Pi `1.9.0`
+Pi `1.9.0` 上已验证 `pi-maintenance` 门禁 24/24、`verify.mjs` 12 PASS + 1 SKIP、`pi-knowledge` 单测 295/295（含第 5 补丁结构化 `sections.knowledge` 注入），以及权限 AST、rtk 改写与 reviewer 路由。`codemode.mode: "only"` 在 `1.9.0` 下保持 6 个直出工具（`ask_user_question`、`codemode`、`contact_supervisor`、`subagent`、`subagent_supervisor`、`tool_search`），并将工具声明与 MCP 命名空间迁至 `sections.codemode`、新增 `api(...)` 紧凑查表与大小写/标点容错。`pi-native-questions@0.2.0` 的 `ask_user_question` 返回结构与 `@mzwing/pi-permission-auto-review` 的可信 `user_interaction` 白名单原生对齐。提示词采用双层结构：`AGENTS.md` 承载共享给主会话与全部子代理的纯英通用底线，`APPEND_SYSTEM.md` 承载主会话专属路由/委派/记忆规范（`fresh` 子代理跳过，详见 [decisions.md](decisions.md) 第 8 节）。
 
-`1.8.0` 变更要点：修复 `deepseek-flash` 提示词更新破坏缓存前缀问题（#12658）、新增 `pi.appendUsage()` 与无状态 MCP `2026-07-28`；Windows Git Bash 下的 `getShellConfig()` 改为 `commandTransport: "env"`，`SessionManager.create()` 改为惰性建目录，`openrouter-images` 拆分为 `openrouter-chat-images` 与 `POST /images`（均不影响本配置常规路径）。此前 `1.7.0` 移除了 `enableInstallTelemetry`，`1.6.1` 将 `showCacheMissNotices` 拆为 `notices.*` 四项。
+`1.9.0` 变更要点：新增 `codemode` `api()` 查表与 `sections.codemode`、修复 `searchTools(query, { namespace })` 命名空间污染、修复 stdio MCP 进程组残留与非常规参数名 MCP 工具降级，新增 `/login google-ai-ultra` 与模型 `label`/`rank`。此前 `1.8.0` 修复了 `deepseek-flash` 提示词更新破坏缓存前缀问题（#12658）、新增 `pi.appendUsage()` 与无状态 MCP `2026-07-28`，`1.7.0` 移除了 `enableInstallTelemetry`，`1.6.1` 将 `showCacheMissNotices` 拆为 `notices.*` 四项。
 
 ### Magic Context `0.49.x`（精确锁版本见 `manifest.json`）
-相对 `0.49.110` 包含 15 个 patch（上游均标注无需数据库 schema 迁移），重点修复 Pi 上单大图会话恢复阻塞同机其他会话（`v0.49.120`）、降低长推理会话每轮 SQLite 写入（`v0.49.123`）、修复 clone 会话丢失父历史（`v0.49.122`）、多会话并发首启冲突（`v0.49.116`）以及思考块签名拒发问题（`v0.49.121`）。
+基准 `0.49.131`（上游均标注无需数据库 schema 迁移）：`0.49.126` 补齐 Pi (Node) 在 macOS 写入 checkpoint 时的驱动器缓存全刷盘，`0.49.127` 抑制模型单独空转 `ctx_reduce`，`0.49.131` 修复长历史总结时间线提前剧透问题（#774）；此前 `0.49.125` 修复单大图会话恢复阻塞同机其他会话、降低长推理每轮 SQLite 写入与修复 clone 会话丢失父历史。
 
 ### `agent-browser` CLI `>=0.45.0` 与 `rtk` `>=1.1.0`
 - `pi-agent-browser-native`（`>=0.9.46`，精确锁版本见 `manifest.json`）要求 Pi `>=1.8.0` 与 **`agent-browser >= 0.45.0`**，安装或升级扩展前必须先确认全局 `agent-browser` CLI 满足下限；
 - `extensions/rtk.ts` 依赖 `rtk rewrite` 子命令（需 `>=0.23.0`，基准为 `1.1.0`），缺失时自动 fail-open 放行原始 `bash`。
 
 ### 权限系统与自动评审
-- `@gotgenes/pi-permission-system@46.1.1`：依赖 `web-tree-sitter` + `tree-sitter-bash` 做命令 AST 拆解（`46.0.0` 起停止读取旧版 `pi-permissions.jsonc` 与安装目录内 `config.json`，统一使用 `~/.pi/agent/extensions/pi-permission-system/config.json` 并于 `46.1.0` 支持同目录 `config.local.json` 覆盖；`45.1.0` 起将等待审批状态上报给终端），并配合 `commandEffects.rtk` 识别只读 `rtk` 子命令；`path_write` 除保护 `~/.pi/agent/sessions/*`、`~/.pi/agent/memory/*` 外，亦将 `~/.pi/agent/extensions`、`~/.pi/agent/settings.json`、`~/.pi/agent/auth.json`、`~/.config/magpie`、`~/Library/LaunchAgents` 等控制面路径纳入强制人工确认；
+- `@gotgenes/pi-permission-system@47.0.0`：依赖 `web-tree-sitter` + `tree-sitter-bash` 做命令 AST 拆解（`47.0.0` 起为每条决策与 review-log 写入结构化 rule `origin` 标明 layer/scope/策略文件与 fail-closed 兜底；`46.0.0` 起停止读取旧版 `pi-permissions.jsonc` 并于 `46.1.0` 支持同目录 `config.local.json` 覆盖；`45.1.0` 起将等待审批状态上报给终端），并配合 `commandEffects.rtk` 识别只读 `rtk` 子命令；`path_write` 除保护 `~/.pi/agent/sessions/*`、`~/.pi/agent/memory/*` 外，亦将 `~/.pi/agent/extensions`、`~/.pi/agent/settings.json`、`~/.pi/agent/auth.json`、`~/.config/magpie`、`~/Library/LaunchAgents` 等控制面路径纳入强制人工确认；
 - `@mzwing/pi-permission-auto-review@1.0.2`：通过 `config/pi-permission-auto-review/config.json` 挂载到 `{{PROVIDER}}` / `{{MODEL_EXEC}}`（生产环境可替换为带多级回退的路由组），使用 `codex` preset，超时或异常时自动 `defer` 给人类；
 - **可选内核沙箱（暂仅支持 macOS）**：若加装独立扩展 `pi-codex-exec`（`v1.4.0`），可通过 `~/.pi/agent/extensions/pi-codex-exec.json` 默认启用 macOS Seatbelt（`/usr/bin/sandbox-exec`）`protect-sensitive` 敏感路径写保护，并在运行中用 `/sandbox [status|on|off]` 热切换（Linux / Windows 暂不支持，保持 `off`）。
 

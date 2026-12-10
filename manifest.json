@@ -1,7 +1,7 @@
 {
   "name": "akis-pi",
   "schemaVersion": 2,
-  "generatedAt": "2026-12-09T22:20:09.780Z",
+  "generatedAt": "2026-12-10T00:20:59.391Z",
   "generatedFrom": "live Pi configuration, read-only (see NEVER_COPIED in export-akis-pi.mjs)",
   "verifiedOn": {
     "os": "macOS 27.2.1",
@@ -39,8 +39,8 @@
         "win32",
         "wsl"
       ],
-      "lastVerified": "2026-12-05",
-      "note": "Tested with Pi 1.8.0. The official installer installs the newest release. The npm command in DEPLOY.md pins the tested release.",
+      "lastVerified": "2026-12-10",
+      "note": "Tested with Pi 1.9.0. The official installer installs the newest release. The npm command in DEPLOY.md pins the tested release.",
       "verified": []
     },
     {
@@ -55,7 +55,7 @@
         "win32",
         "wsl"
       ],
-      "lastVerified": "2026-11-13",
+      "lastVerified": "2026-11-25",
       "note": "Pinned to 24.22.3 because Node 24.19.0-24.21.x abort with SIGABRT when better-sqlite3 (pi-knowledge) frees a Statement during GC (nodejs/node#65446): on WSL2 with the memory module, 9/20 rounds crashed on 24.21.0 and 0/20 on 24.22.3. Do not go below 24.22.0. Use the same Node installation for Pi and global CLIs; mise is an explicit renderer option.",
       "verified": [
         "darwin-arm64",
@@ -74,7 +74,7 @@
         "win32",
         "wsl"
       ],
-      "lastVerified": "2026-11-12",
+      "lastVerified": "2026-11-25",
       "note": "extensions/rtk.ts delegates to rtk rewrite and needs >= 0.23.0 for that subcommand; it fails open otherwise.",
       "verified": [
         "darwin-arm64"
@@ -99,7 +99,7 @@
     {
       "id": "pi-knowledge",
       "source": "https://github.com/nczz/pi-knowledge @ v0.15.0 + modules/memory/patches",
-      "version": "0.15.0+patches",
+      "version": "0.15.0+5patches",
       "level": "pinned",
       "module": "memory",
       "platforms": [
@@ -108,11 +108,9 @@
         "win32",
         "wsl"
       ],
-      "lastVerified": "2026-11-28",
-      "note": "4 patches on v0.15.0; QML grammar is optional. Apply with git am, then npm ci and npm run build.",
-      "verified": [
-        "darwin-arm64"
-      ]
+      "lastVerified": "2026-12-10",
+      "note": "5 patches on v0.15.0; QML grammar is optional and before_agent_start writes structured sections.knowledge (Pi 1.9+ codemode compatibility). Apply with git am, then npm ci and npm run build.",
+      "verified": []
     },
     {
       "id": "pi-web-access",
@@ -126,7 +124,7 @@
         "win32",
         "wsl"
       ],
-      "lastVerified": "2026-11-28",
+      "lastVerified": "2026-12-08",
       "verified": [
         "darwin-arm64"
       ]
@@ -143,7 +141,7 @@
         "win32",
         "wsl"
       ],
-      "lastVerified": "2026-11-28",
+      "lastVerified": "2026-12-08",
       "resourceFilters": {
         "extensions": [
           "+extensions/index.ts"
@@ -165,7 +163,7 @@
         "win32",
         "wsl"
       ],
-      "lastVerified": "2026-11-28",
+      "lastVerified": "2026-12-08",
       "verified": [
         "darwin-arm64"
       ]
@@ -182,7 +180,7 @@
         "win32",
         "wsl"
       ],
-      "lastVerified": "2026-11-13",
+      "lastVerified": "2026-12-08",
       "verified": [
         "darwin-arm64",
         "wsl-x64"
@@ -200,7 +198,7 @@
         "win32",
         "wsl"
       ],
-      "lastVerified": "2026-11-28",
+      "lastVerified": "2026-12-08",
       "verified": [
         "darwin-arm64"
       ]
@@ -217,7 +215,7 @@
         "win32",
         "wsl"
       ],
-      "lastVerified": "2026-11-28",
+      "lastVerified": "2026-12-08",
       "resourceFilters": {
         "extensions": [
           "+extensions/compact-tools.ts"
@@ -240,7 +238,7 @@
         "win32",
         "wsl"
       ],
-      "lastVerified": "2026-11-13",
+      "lastVerified": "2026-12-08",
       "verified": [
         "darwin-arm64",
         "wsl-x64"
@@ -258,7 +256,7 @@
         "win32",
         "wsl"
       ],
-      "lastVerified": "2026-11-13",
+      "lastVerified": "2026-12-08",
       "verified": [
         "darwin-arm64",
         "wsl-x64"
@@ -276,7 +274,7 @@
         "win32",
         "wsl"
       ],
-      "lastVerified": "2026-11-13",
+      "lastVerified": "2026-12-08",
       "verified": [
         "darwin-arm64",
         "wsl-x64"
@@ -294,7 +292,7 @@
         "win32",
         "wsl"
       ],
-      "lastVerified": "2026-11-28",
+      "lastVerified": "2026-12-08",
       "verified": [
         "darwin-arm64"
       ]
@@ -311,7 +309,7 @@
         "win32",
         "wsl"
       ],
-      "lastVerified": "2026-11-28",
+      "lastVerified": "2026-12-08",
       "verified": [
         "darwin-arm64"
       ]
@@ -328,7 +326,7 @@
         "win32",
         "wsl"
       ],
-      "lastVerified": "2026-11-28",
+      "lastVerified": "2026-12-08",
       "verified": [
         "darwin-arm64"
       ]
@@ -360,7 +358,7 @@
         "win32",
         "wsl"
       ],
-      "lastVerified": "2026-11-28",
+      "lastVerified": "2026-12-08",
       "verified": [
         "darwin-arm64"
       ]
@@ -390,7 +388,7 @@
       "platforms": [
         "darwin"
       ],
-      "lastVerified": "2026-11-12",
+      "lastVerified": "2026-11-27",
       "note": "herdr-agent-state.ts is active only when HERDR_ENV, HERDR_SOCKET_PATH and HERDR_PANE_ID are set; herdr-question-blocked.ts bridges ask_user_question to herdr:blocked and pi-atelier rpiv:ask-user:blocked.",
       "verified": [
         "darwin-arm64"
@@ -423,7 +421,7 @@
         "win32",
         "wsl"
       ],
-      "lastVerified": "2026-11-28",
+      "lastVerified": "2026-12-08",
       "note": "pi-agent-browser-native >=0.9.46 (0.9.65 tested) requires agent-browser >=0.45.0; must live in the node tree the extension resolves, as the mise node/24 alias can drift away from it.",
       "verified": [
         "darwin-arm64"

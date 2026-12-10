@@ -1,0 +1,150 @@
+From 466e01aac8d7d6012132e35162d5f71f4d1d4e2f Mon Sep 17 00:00:00 2001
+From: AkiyamaRin <akir1n@outlook.com>
+Date: Thu, 10 Dec 2026 07:03:54 +0800
+Subject: [PATCH 5/5] fix(pi): write KB guidance to
+ systemPromptOptions.sections.knowledge
+
+---
+ index.ts                              | 23 +++++++++-
+ test/unit/extension-lifecycle.test.ts | 63 ++++++++++++++++++++++++++-
+ 2 files changed, 82 insertions(+), 4 deletions(-)
+
+diff --git a/index.ts b/index.ts
+index 4a4b49b..3f8338d 100644
+--- a/index.ts
++++ b/index.ts
+@@ -26,7 +26,12 @@ type ToolDefinition = {
+ 	) => ToolResult | Promise<ToolResult>;
+ };
+ type ContextEvent = { messages: Array<{ role: string; content?: unknown }> };
+-type BeforeAgentStartEvent = { systemPrompt: string };
++type BeforeAgentStartEvent = {
++	systemPrompt: string;
++	systemPromptOptions?: {
++		sections?: Record<string, string>;
++	};
++};
+ type ExtensionAPI = {
+ 	on(event: "context", handler: (event: ContextEvent, ctx: unknown) => unknown): void;
+ 	on(
+@@ -387,9 +392,23 @@ export default function (pi: ExtensionAPI) {
+ 	pi.on("before_agent_start", async (event) => {
+ 		const { engine } = await ensureInitialized();
+ 		const kbs = engine.list();
+-		if (kbs.length === 0) return undefined;
++		const sections =
++			event.systemPromptOptions?.sections && typeof event.systemPromptOptions.sections === "object"
++				? event.systemPromptOptions.sections
++				: undefined;
++		if (kbs.length === 0) {
++			if (sections) delete sections.knowledge;
++			return undefined;
++		}
+ 		const desc = kbs.map((kb) => `"${kb.name}" (${kb.chunk_count} chunks, ${kb.file_count} files)`).join(", ");
+ 		const guidance = `Available knowledge bases: ${desc}. Use knowledge_symbol_search for exact symbols/config keys/env vars/routes/headings, then use knowledge_search for broader domain or implementation context.`;
++		// Prefer Pi's structured systemPromptOptions.sections when present so returning a legacy
++		// `{ systemPrompt }` string does not set `forceSystemPrompt` and drop later sections
++		// such as Pi 1.9+'s built-in `codemode` section.
++		if (sections) {
++			sections.knowledge = guidance;
++			return undefined;
++		}
+ 		return {
+ 			systemPrompt: `${event.systemPrompt}\n\n${guidance}`,
+ 		};
+diff --git a/test/unit/extension-lifecycle.test.ts b/test/unit/extension-lifecycle.test.ts
+index 15a0481..73235d3 100644
+--- a/test/unit/extension-lifecycle.test.ts
++++ b/test/unit/extension-lifecycle.test.ts
+@@ -11,6 +11,7 @@ const lifecycle = vi.hoisted(() => {
+ 		initializeCount: 0,
+ 		disposeCount: 0,
+ 		stopWatcherCount: 0,
++		kbs: [] as Array<{ name: string; chunk_count: number; file_count: number }>,
+ 		reset(): void {
+ 			state.initializeStarted = new Promise<void>((resolve) => {
+ 				resolveInitializeStarted = resolve;
+@@ -21,6 +22,7 @@ const lifecycle = vi.hoisted(() => {
+ 			state.initializeCount = 0;
+ 			state.disposeCount = 0;
+ 			state.stopWatcherCount = 0;
++			state.kbs = [];
+ 		},
+ 	};
+ 	state.reset();
+@@ -35,8 +37,8 @@ vi.mock("../../src/engine.ts", () => ({
+ 			await lifecycle.initializeFinished;
+ 		}
+ 
+-		list(): [] {
+-			return [];
++		list(): Array<{ name: string; chunk_count: number; file_count: number }> {
++			return lifecycle.kbs;
+ 		}
+ 
+ 		async dispose(): Promise<void> {
+@@ -94,4 +96,61 @@ describe("extension lifecycle", () => {
+ 		expect(lifecycle.stopWatcherCount).toBe(1);
+ 		expect(lifecycle.disposeCount).toBe(1);
+ 	});
++
++	it("writes guidance to systemPromptOptions.sections.knowledge without forcing systemPrompt", async () => {
++		lifecycle.kbs = [{ name: "project-docs", chunk_count: 120, file_count: 18 }];
++		const { default: extension } = await import("../../index.ts");
++		const handlers: Record<string, Array<(event?: unknown, ctx?: unknown) => unknown>> = {};
++		const pi = {
++			on(event: string, handler: (event?: unknown, ctx?: unknown) => unknown): void {
++				handlers[event] ??= [];
++				handlers[event].push(handler);
++			},
++			registerTool(): void {},
++		} as Parameters<typeof extension>[0];
++
++		extension(pi);
++		const beforeStart = handlers.before_agent_start?.[0];
++		if (!beforeStart) throw new Error("before_agent_start handler was not registered");
++
++		const sections: Record<string, string> = { existing: "keep" };
++		const pending = Promise.resolve(beforeStart({ systemPrompt: "BASE", systemPromptOptions: { sections } }));
++		await lifecycle.initializeStarted;
++		lifecycle.resolveInitialize();
++		const result = await pending;
++
++		expect(result).toBeUndefined();
++		expect(sections.existing).toBe("keep");
++		expect(sections.knowledge).toContain('Available knowledge bases: "project-docs" (120 chunks, 18 files).');
++
++		// Clearing all KBs removes stale section cleanly instead of leaving obsolete metadata.
++		lifecycle.kbs = [];
++		const emptyResult = await beforeStart({ systemPrompt: "BASE", systemPromptOptions: { sections } });
++		expect(emptyResult).toBeUndefined();
++		expect(sections.knowledge).toBeUndefined();
++	});
++
++	it("falls back to returning systemPrompt when systemPromptOptions.sections is absent", async () => {
++		lifecycle.kbs = [{ name: "notes", chunk_count: 10, file_count: 2 }];
++		const { default: extension } = await import("../../index.ts");
++		const handlers: Record<string, Array<(event?: unknown, ctx?: unknown) => unknown>> = {};
++		const pi = {
++			on(event: string, handler: (event?: unknown, ctx?: unknown) => unknown): void {
++				handlers[event] ??= [];
++				handlers[event].push(handler);
++			},
++			registerTool(): void {},
++		} as Parameters<typeof extension>[0];
++
++		extension(pi);
++		const beforeStart = handlers.before_agent_start?.[0];
++		if (!beforeStart) throw new Error("before_agent_start handler was not registered");
++
++		const pending = Promise.resolve(beforeStart({ systemPrompt: "BASE" }));
++		await lifecycle.initializeStarted;
++		lifecycle.resolveInitialize();
++		const result = (await pending) as { systemPrompt: string } | undefined;
++
++		expect(result?.systemPrompt).toContain('BASE\n\nAvailable knowledge bases: "notes" (10 chunks, 2 files).');
++	});
+ });
+-- 
+2.56.1
+

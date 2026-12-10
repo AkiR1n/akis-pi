@@ -16,7 +16,7 @@
 #              needed), make sure git exists, install the manifest-pinned Pi with npm.
 #   render     dry run, --apply, then a second --apply to see whether anything is
 #              re-created. Placeholders point at the stub provider, never a real vendor.
-#   knowledge  clone pi-knowledge at the pinned base, apply the four patches with git am,
+#   knowledge  clone pi-knowledge at the pinned base, apply the five patches with git am,
 #              npm ci, npm run build. --skip-knowledge skips only this step.
 #   stub       key-free proof: isolated temporary HOME under the OS temp dir, the npm
 #              package tree symlinked in, a stub models.json, scripts/stub-provider.mjs on

@@ -10,19 +10,19 @@ AkiyamaRin 的自用 [Pi coding agent](https://pi.dev) 配置分享包：既能�
 - **提示词物理分层（`AGENTS.md` + `APPEND_SYSTEM.md`）**：`AGENTS.md` 精简为 1.2 KB 纯英文全角色通用底线（−83%），主会话路由、委派五要素、两轮熔断与记忆规范收敛到 `APPEND_SYSTEM.md`（`fresh` 子代理自动跳过，实测子代理输入 token 降 22%–60%）。
 - **双层权限门禁 + 自动审批**：内置 `@gotgenes/pi-permission-system`（bash AST 解析、精细命令白名单/黑名单、`rtk` 只读命令识别、外部目录与敏感路径守护）联动 `@mzwing/pi-permission-auto-review`（`codex` preset），安全命令 0 ms 放行，高危操作自动审核或交由人工确认。
 - **5 角色子代理分工**：`explore` / `implement` / `lead` / `analyze` / `review` 与具体模型解耦——执行用高性价比模型，分析与验收用更强的异构模型，最强模型保留给显式 `model:` 覆盖。
-- **分层隔离记忆**：每轮仅注入精简的 `RESIDENT.md` 常驻事实；个人与笔记通过带 4 个补丁的 `pi-knowledge` 按需检索；长会话压缩与项目记忆交给 Magic Context。
+- **分层隔离记忆**：每轮仅注入精简的 `RESIDENT.md` 常驻事实；个人与笔记通过带 5 个补丁的 `pi-knowledge` 按需检索；长会话压缩与项目记忆交给 Magic Context。
 - **Magpie 网关协同**：统一承载模型路由、请求脱敏、生图/生视频、反爬抓取兜底及技能/MCP 路由。
 
 ## 架构总览
 
 ```mermaid
 flowchart TD
-    U[终端 / TUI / 无头 pi -p] --> PI[Pi 1.8.0 + Node 24.22.3]
+    U[终端 / TUI / 无头 pi -p] --> PI[Pi 1.9.0 + Node 24.22.3]
     PI --> UI[显示层: pi-atelier 0.22.0 + pi-compact-tools 0.18.0 + vision 0.5.3]
     PI --> CM[模型工具面: codemode.mode = only / 6 个直出工具]
     CM --> SUB[子代理: pi-subagents 0.90.0<br/>explore / implement / lead / analyze / review]
     CM --> SHELL[命令通道: bash + rtk.ts 重写]
-    SHELL & SUB --> PERM[权限门禁: pi-permission-system 46.1.1<br/>AST 规则 + external_directory/path_write 守护]
+    SHELL & SUB --> PERM[权限门禁: pi-permission-system 47.0.0<br/>AST 规则 + external_directory/path_write 守护]
     PERM --> REV[自动评审: pi-permission-auto-review 1.0.2]
     PI --> MEM1[项目记忆与压缩: Magic Context]
     PI --> MEM2[个人知识库: resident-memory + pi-knowledge 0.15.0 + 4 补丁]
@@ -34,7 +34,7 @@ flowchart TD
 | 项 | 基准版本 | 说明 |
 | --- | --- | --- |
 | Node.js | `24.22.3` | 避开 `24.19.0–24.21.x`（`better-sqlite3` GC `SIGABRT`，`nodejs/node#65446`）。 |
-| Pi | `1.8.0` | 官方 managed 安装器或按 npm 精确复现。 |
+| Pi | `1.9.0` | 官方 managed 安装器或按 npm 精确复现。 |
 | Git | 现代版本 | 原生 Windows 必须装 Git for Windows（Git Bash）。 |
 | Magpie | 本地运行 | 完整栈必装（`magpie` 模块：负责模型路由、脱敏、媒体生成、反爬抓取兜底与技能路由）。 |
 | Python | `3.9+` | 仅可选 `pdf` 模块需要。 |

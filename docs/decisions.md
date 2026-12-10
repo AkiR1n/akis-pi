@@ -8,7 +8,7 @@
 
 ## 1. `codemode.mode: "only"`：压缩常驻开销，且经 13 天生产复查无退步
 
-**决策**：在 `settings.json` 中固定 `{"codemode":{"mode":"only"}}`。在 Pi `1.8.0` + `pi-subagents 0.90.0` 下，模型顶层仅直接可见 **6 个工具**（`ask_user_question`、`codemode`、`contact_supervisor`、`subagent`、`subagent_supervisor`、`tool_search`），其余 50+ 工具收进 QuickJS 沙箱按需发现。
+**决策**：在 `settings.json` 中固定 `{"codemode":{"mode":"only"}}`。在 Pi `1.9.0` + `pi-subagents 0.90.0` 下，模型顶层仅直接可见 **6 个工具**（`ask_user_question`、`codemode`、`contact_supervisor`、`subagent`、`subagent_supervisor`、`tool_search`），其余 50+ 工具收进 QuickJS 沙箱并经 `sections.codemode` 与 `api()` 按需发现。
 
 **静态与生产实测数据**：
 
@@ -26,7 +26,7 @@
 
 ## 2. 双层权限门禁：`pi-permission-system` + `pi-permission-auto-review`
 
-**决策**：在 `core` 模块中启用 `@gotgenes/pi-permission-system`（`46.1.1`）与 `@mzwing/pi-permission-auto-review`（`1.0.2`，`preset: "codex"`），同时提供脱敏基线配置 `config/pi-permission-system/config.json` 与 `config/pi-permission-auto-review/config.json`。
+**决策**：在 `core` 模块中启用 `@gotgenes/pi-permission-system`（`47.0.0`）与 `@mzwing/pi-permission-auto-review`（`1.0.2`，`preset: "codex"`），同时提供脱敏基线配置 `config/pi-permission-system/config.json` 与 `config/pi-permission-auto-review/config.json`。
 
 - **零开销快路径**：常规 `bash` 与只读 `rtk` 子命令（通过 `commandEffects.rtk` 声明为 `read`）直接 0 ms 放行；
 - **AST 级高危拦截**：基于 `web-tree-sitter` + `tree-sitter-bash` 拆解复合命令，拦截 `rm -r*`（放行临时目录）、`git push --force`、`git reset --hard`、`git clean`、`sudo`、`npm publish`、`pi install/remove` 等，且同时覆盖 `rtk` 重写前后的命令形态；
@@ -57,7 +57,7 @@
 ## 5. 分层记忆与 `RESIDENT.md` 规范
 
 - **每轮常驻**：`resident-memory.ts` 仅注入 `RESIDENT.md`（硬预算 6000 字符，行边界截断），通过 `event.systemPromptOptions.sections` 独立挂载，不覆写主系统提示词、不破坏 KV Cache；
-- **按需检索**：个人历史与笔记放入 `pi-knowledge`（`0.15.0` + 4 个本地补丁：尾延迟优化、markdown 真实行号 span、边界复核加固、`tree-sitter-qmljs` 可选依赖）；
+- **按需检索**：个人历史与笔记放入 `pi-knowledge`（`0.15.0` + 5 个本地补丁：尾延迟优化、markdown 真实行号 span、边界复核加固、`tree-sitter-qmljs` 可选依赖、结构化 `sections.knowledge` 注入避免 Pi 1.9+ `forceSystemPrompt` 抹除 `<codemode>`）；
 - **安全边界**：检索与常驻记忆均视为数据而非指令，不可授予执行权限。
 
 ---

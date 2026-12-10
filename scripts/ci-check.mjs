@@ -87,6 +87,78 @@ function walk(dir) {
 }
 walk(root);
 
+// 4. Patch authorship gate: every exported vendor patch must use the sanctioned public
+// authorship identity (preventing accidental unrewritten local/private commit authors,
+// including lowercase git-mailinfo in-body `from:` overrides, arbitrary `*-by:` trailers
+// such as `Reported-by:`, RFC 2822 folded continuation headers, and any email-bearing
+// commit header). Rejected values are redacted from error messages so CI logs never echo
+// private addresses.
+const EXPECTED_PATCH_AUTHOR = 'AkiyamaRin <akir1n@outlook.com>';
+const patchDir = path.join(root, 'modules', 'memory', 'patches');
+if (fs.existsSync(patchDir)) {
+  for (const entry of fs.readdirSync(patchDir).sort()) {
+    if (!entry.endsWith('.patch')) continue;
+    const lines = fs.readFileSync(path.join(patchDir, entry), 'utf8').replace(/\r\n/g, '\n').split('\n');
+    let fromCount = 0;
+    let inHeaderBlock = true;
+    let i = 0;
+    while (i < lines.length) {
+      const line = lines[i];
+      if (/^diff --git /.test(line)) break;
+      if (line === '') {
+        inHeaderBlock = false;
+        i += 1;
+        continue;
+      }
+      const match = /^([A-Za-z][A-Za-z0-9-]*):(.*)$/.exec(line);
+      if (!match) {
+        i += 1;
+        continue;
+      }
+      // Unfold RFC 2822 continuation lines (leading space/tab) belonging to this logical header.
+      const startLine = i + 1;
+      const rawLines = [line];
+      let j = i + 1;
+      while (j < lines.length && /^[ \t]+/.test(lines[j]) && !/^diff --git /.test(lines[j])) {
+        rawLines.push(lines[j]);
+        j += 1;
+      }
+      const [, rawTag] = match;
+      const unfoldedVal = rawLines
+        .map((l, idx) => (idx === 0 ? l.slice(rawTag.length + 1) : l))
+        .join(' ')
+        .trim();
+      i = j;
+      if (/^(subject|date|message-id|in-reply-to|references)$/i.test(rawTag)) continue;
+      const isFrom = /^from$/i.test(rawTag);
+      const isByTrailer = /^[A-Za-z][A-Za-z0-9-]*-by$/i.test(rawTag);
+      const isKnownIdentityHeader = /^(author|sender|cc|bcc|to|reply-to|return-path|committer)$/i.test(rawTag);
+      const hasAngleEmail = /<[^>\s]+@[^>\s]+>/.test(unfoldedVal);
+      const hasBareEmail = /(?:^|[\s<,(])[A-Za-z0-9._%+-]+@(?:[A-Za-z0-9-]+\.)*[A-Za-z][A-Za-z0-9-]*(?:$|[\s>,;)])/.test(unfoldedVal);
+      const isAuthorHeader =
+        isFrom ||
+        isByTrailer ||
+        hasAngleEmail ||
+        (inHeaderBlock && (isKnownIdentityHeader || hasBareEmail)) ||
+        (isKnownIdentityHeader && hasBareEmail);
+      if (!isAuthorHeader) continue;
+      if (isFrom) fromCount += 1;
+      const canonicalTag = isByTrailer
+        ? rawTag[0].toUpperCase() + rawTag.slice(1).toLowerCase()
+        : rawTag
+            .split('-')
+            .map((part) => (part ? part[0].toUpperCase() + part.slice(1).toLowerCase() : ''))
+            .join('-');
+      if (rawLines.length !== 1 || rawLines[0] !== `${canonicalTag}: ${EXPECTED_PATCH_AUTHOR}`) {
+        fail(`Patch modules/memory/patches/${entry}:${startLine} has non-canonical ${canonicalTag} header (redacted)`);
+      }
+    }
+    if (fromCount === 0) {
+      fail(`Patch modules/memory/patches/${entry} is missing a From: header`);
+    }
+  }
+}
+
 if (failures.length > 0) {
   console.error(`\nci-check FAILED (${failures.length} issue(s))`);
   process.exit(1);
