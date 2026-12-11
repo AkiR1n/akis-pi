@@ -4,6 +4,7 @@
 - 顶层直出工具只有少数几个：`codemode`、`ask_user_question`、`subagent`、`tool_search`，以及 `pi-subagents` 的通信/等待工具（`contact_supervisor`、`subagent_supervisor`、`bg_wait`）。其余工具均在 `codemode` 内调用；`bash`/`read`/`edit`/`grep` 常被 3000 token `inlineBudget` 挤出描述，不确定参数或返回结构时先用脚本全局 `searchTools("动词 名词")` / `describeTool(name)`（不在 `tools` 上）查声明。
 - 命令行一律走 `bash`（退出码非零会报错）；不确定参数或返回结构时先 `describeTool("bash")` 看声明。
 - 权限门禁：`bash` 已接入 `pi-permission-system`（安全命令 0ms 放行，高危走 AST 拦截并经 `pi-permission-auto-review` 自动审核）。读文件优先 `read`/`grep`，写文件优先 `write`/`edit`；高危命令先说明理由再执行；**严禁**用 `bash` 启动其他 agent CLI（`pi -p` / `claude` / `codex`）替代 `subagent`，或试图规避权限。
+- 权限遇阻即停：命令对受保护目录（如 `~/.config/magpie`、`~/.pi/agent/settings.json`、`~/.ssh` 等敏感路径）返回 `Operation not permitted` / `EPERM` 或被权限门拒绝时，**立刻停止**，直接汇报被拦路径与待执行命令交由用户处理；**严禁**循环探测、`HOME=/tmp` 中转，或改用 `write`/`edit` 绕过限制强行覆写外部守护进程管理的配置。
 - 返回值与 QuickJS 避坑：
   - 绝不对 `searchTools()` 或 `read` 图片块调用 `JSON.parse`（除非读的就是 JSON 文件文本）。
   - 脚本内不能调用 `subagent`（忽略报错里提及的审批钩子 `tools.subagent_launch`，改在顶层调用 `subagent`）。
