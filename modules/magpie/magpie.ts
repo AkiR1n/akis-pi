@@ -5,7 +5,7 @@
 // as providers magpie-systemone and magpie-images. Take Pi off magpie in
 // magpie to have this file gone; with this first line changed, magpie
 // leaves the file to you.
-const MAGPIE = {"apiKey":"magpie","baseUrl":"http://127.0.0.1:3425/v1","classifiers":[{"id":"our-free-model/jev-1.13-free","name":"Jev 1.13 · Our Free Model","input":["text"]}],"images":[{"id":"codex/gpt-image-2","name":"GPT Image · ChatGPT","input":["text"]},{"id":"huanling/gemini-3.1-flash-image","name":"gemini-3.1-flash-image · 幻灵","input":["text"]}]};
+const MAGPIE = {"apiKey":"magpie","baseUrl":"http://127.0.0.1:3425/v1","classifiers":[{"id":"our-free-model/jev-1.13-free","name":"Jev 1.13 · Our Free Model","input":["text"]}],"images":[{"id":"codex/gpt-image-2","name":"GPT Image · ChatGPT","input":["text"]}]};
 
 export default async function (pi) {
 	// a Pi older than its classifier models (1.x) has no such module, or a
