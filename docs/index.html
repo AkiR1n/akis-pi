@@ -836,7 +836,7 @@ const CONTENT = {
     pills: [
       { val: "$0.2–0.7/day", lbl: "~98% prompt cache hit", color: "var(--sage)" },
       { val: "5 Roles", lbl: "Tool-isolated delegation", color: "" },
-      { val: "24/24 Guards", lbl: "38-file SHA-256 snapshot", color: "var(--terra)" }
+      { val: "24/24 Guards", lbl: "43-file SHA-256 snapshot", color: "var(--terra)" }
     ],
     stories: {
       overview: { label: "Topology", active: null, fault: false, text: "<strong>Data &amp; control flow:</strong> 01 Interface &amp; Permissions → 02 Main Loop (<code>codemode: only</code>) → 03 Specialist Subagents / 04 Dual-Track Memory → 05 Gateway, Fallback &amp; Governance." },
@@ -866,7 +866,7 @@ const CONTENT = {
       openNote: "Architecture note ↑",
       localOnly: "Bundled / Local",
       footLeft: `Pi 1.10.0 · Magic Context 0.49.137 · Source: <a href="${REPO_URL}" target="_blank" rel="noopener">akis-pi</a>`,
-      footRight: "Verified baseline 2026-11-27"
+      footRight: "Verified baseline 2026-12-13"
     },
     domains: [
       {
@@ -939,7 +939,7 @@ const CONTENT = {
             lead: "Every turn in a long-lived session re-reads the accumulated prefix. Assigning a fast, inexpensive model to the main loop yields ~98% cache hit rates while keeping daily spend predictable.",
             analogy: "Decoupling orchestration from deep reasoning prevents flagship-model per-token pricing from scaling linearly with session length.",
             bullets: [
-              "Provider-level retries are disabled (maxRetries: 0) to avoid client × gateway retry amplification.",
+              "Provider-level retries are disabled (maxRetries: 0) and httpIdleTimeoutMs is tightened to 120s to avoid retry amplification and silent upstream stalls.",
               "akis-pi replaces concrete model IDs with role placeholders so any OpenAI-compatible upstream can be bound at render time."
             ],
             paths: ["~/.pi/agent/settings.json"],
@@ -948,7 +948,7 @@ const CONTENT = {
           {
             id: "core-tools", name: "Minimal Tool Surface (codemode: only)", tag: "13-day audit",
             short: "6 top-level tools exposed; 50+ tools discovered lazily inside the QuickJS sandbox.",
-            lead: "Reduces initial prompt overhead by ~45% and holds directSchemaChars at 22,405 (below the 26,682 warning threshold) while enabling multi-tool batching in a single turn.",
+            lead: "With Pi 1.9+/1.10.0 sections.codemode and deferred admin tools, live wire projection holds directSchemaChars at 7,333 + sections.codemode at 19,519 (26,852 effective chars, >50% smaller <codemode> surface) while batching multi-tool calls in one turn.",
             analogy: "Eliminating 50+ static tool schemas from every turn stabilizes prompt-cache prefixes with negligible discovery overhead.",
             bullets: [
               "13-day production audit (2,842 scripts): 3.48% failure rate, 2.2% discovery probes, 0% edit parameter-name errors.",
@@ -976,7 +976,7 @@ const CONTENT = {
             analogy: "Fresh subagents no longer pay for main-session routing/delegation prose on every turn, while forked children preserve parent prompt prefixes for KV-cache reuse.",
             bullets: [
               "AGENTS.md (1,230 B, pure English): script-verified math, read-before-edit dirty-tree discipline, and evidence-backed claims across all roles.",
-              "APPEND_SYSTEM.md (main session only): tool routing, 5-element delegation contract, and the 2-FAIL circuit breaker escalating to the strongest model tier."
+              "APPEND_SYSTEM.md (main session only): single-task <=3-file fast path vs 5+-file explore guard, 5-element delegation with 300–500-token MC constraint briefings, single-pass in-memory verification (no post-completion ctx_reduce), and the 2-FAIL circuit breaker."
             ],
             paths: ["~/.pi/agent/AGENTS.md", "~/.pi/agent/APPEND_SYSTEM.md"],
             links: []
@@ -996,7 +996,8 @@ const CONTENT = {
             analogy: "Confining high-volume file scans and build logs to disposable subagent contexts keeps the parent session compact and cache-warm.",
             bullets: [
               "Role manifests contain zero hardcoded model IDs—model tiers are bound centrally in settings.json.",
-              "pi-subagents 0.90.0 renders compact inline summaries and FleetView status below the editor."
+              "pi-subagents 0.90.0 renders compact inline summaries and FleetView status below the editor.",
+              "Long-session delegations to fresh strong-model children distill 300–500 tokens of relevant MC constraints, prior pitfalls, and exact git diff scope into the task packet instead of paying cold-cache replay costs."
             ],
             paths: ["~/.pi/agent/agents/explore.md", "~/.pi/agent/agents/implement.md", "~/.pi/agent/agents/lead.md"],
             links: [{ name: "pi-subagents", url: "https://github.com/nicobailon/pi-subagents" }]
@@ -1104,7 +1105,7 @@ const CONTENT = {
           {
             id: "in-gov", name: "Automated Guards & Config Snapshots", tag: "24/24 PASS",
             short: "Single-command verification of config drift, tool-surface budgets, redaction, and regression suites.",
-            lead: "Validates directSchemaChars budget, redaction flags, model-role alignment, permission probes, and declarative 38-file SHA-256 config snapshots on every change.",
+            lead: "Validates directSchemaChars budget, redaction flags, model-role alignment, permission probes, and declarative 43-file SHA-256 config snapshots on every change.",
             analogy: "Converts silent plugin-upgrade breakage into deterministic CI-style checks before touching active working sessions.",
             bullets: [
               "Covers 4 upgrade regression probes: AST permission parsing, atelier UI hooks, vision paste, and pi-knowledge compatibility.",
@@ -1122,7 +1123,7 @@ const CONTENT = {
             lead: "Derives templates, parameterised permission configs, manifest pins, and upstream patches from live config—aborting the entire write if any secret or personal identifier survives.",
             analogy: "Ensures the public repository stays mechanically synced with the verified production baseline without manual copy-paste sanitizing.",
             bullets: [
-              "38 automated tests covering render dry-run/backups, doctor validation, POSIX/WSL2/Windows path handling, and loopback stub checks.",
+              "39 automated tests covering render dry-run/backups, doctor validation, POSIX/WSL2/Windows path handling, and loopback stub checks.",
               "Ships bilingual READMEs and a step-by-step DEPLOY.md designed for human or agent execution."
             ],
             paths: ["DEPLOY.md", "manifest.json", "scripts/render.mjs"],
@@ -1166,7 +1167,7 @@ const CONTENT = {
     pills: [
       { val: "$0.2–0.7/天", lbl: "~98% Prompt Cache 命中", color: "var(--sage)" },
       { val: "5 个角色", lbl: "工具面隔离 · 读写分离", color: "" },
-      { val: "24/24 守卫", lbl: "38 文件 SHA-256 快照", color: "var(--terra)" }
+      { val: "24/24 守卫", lbl: "43 文件 SHA-256 快照", color: "var(--terra)" }
     ],
     stories: {
       overview: { label: "全景拓扑", active: null, fault: false, text: "<strong>控制流与数据流：</strong>01 终端入口与权限门禁 → 02 主循环（<code>codemode: only</code>）→ 03 五角色子代理 / 04 双轨记忆 → 05 本地网关、降级路径与自动化治理。" },
@@ -1196,7 +1197,7 @@ const CONTENT = {
       openNote: "架构说明 ↑",
       localOnly: "内置 / 本地",
       footLeft: `Pi 1.10.0 · Magic Context 0.49.137 · 仓库：<a href="${REPO_URL}" target="_blank" rel="noopener">akis-pi</a>`,
-      footRight: "实测验证基线 2026-11-27"
+      footRight: "实测验证基线 2026-12-13"
     },
     domains: [
       {
@@ -1269,7 +1270,7 @@ const CONTENT = {
             lead: "长会话每轮均需重读完整历史前缀。主循环固定使用快速低价模型可维持约 98% Prompt Cache 命中率，将日常开销锁定在可预测区间。",
             analogy: "把会话编排与重度推理拆档，避免高单价模型的 token 成本随长会话线性膨胀。",
             bullets: [
-              "显式关闭底层 provider 重试（maxRetries: 0），杜绝客户端与本地网关重试相乘放大延迟。",
+              "显式关闭底层 provider 重试（maxRetries: 0）并将 httpIdleTimeoutMs 收紧至 120s，杜绝双层重试放大与异常上游静默挂死。",
               "akis-pi 模板统一使用角色占位符，渲染阶段即可绑定任意 OpenAI 兼容上游。"
             ],
             paths: ["~/.pi/agent/settings.json"],
@@ -1278,7 +1279,7 @@ const CONTENT = {
           {
             id: "core-tools", name: "极简工具面（codemode: only）", tag: "13 天审计",
             short: "顶层仅暴露 6 个直出工具，50+ 工具在 QuickJS 沙箱内按需发现。",
-            lead: "首轮固定提示开销降低约 45%，directSchemaChars 稳定在 22,405（低于 26,682 告警线），同时支持单轮脚本内批量串联多工具调用。",
+            lead: "结合 Pi 1.9+/1.10.0 的 sections.codemode 与低频工具 deferred 延迟声明，实测 wire projection 压降至 directSchemaChars 7,333 + sections.codemode 19,519（有效工具面 26,852 字符，<codemode> 体积缩减超 50%），并支持单轮批量串联调用。",
             analogy: "避免每轮将 50+ 工具 schema 静态注入上下文，大幅提升缓存前缀稳定性，同时探测开销极低。",
             bullets: [
               "13 天生产审计（2,842 次脚本）：总失败率 3.48%、探测调用仅占 2.2%、edit 参数名错误为 0%。",
@@ -1306,7 +1307,7 @@ const CONTENT = {
             analogy: "fresh 子代理不再每轮重复吞下主会话路由与委派规则；context: fork 子代理仍沿用父前缀以命中 KV Cache，同时受益于总长度 −37% 的瘦身。",
             bullets: [
               "AGENTS.md（1,230 B 纯英）：送审前脚本核算数据、不碰无关脏/未跟踪文件、仅陈述实测验证结果。",
-              "APPEND_SYSTEM.md（仅主会话）：工具与联网路由、委派五要素，以及连续 2 次 review FAIL 升级至最强模型的两轮熔断规则。"
+              "APPEND_SYSTEM.md（仅主会话）：单任务 <=3 文件直跑与 5+ 文件 explore 分界、附 300–500 token MC 约束摘要的委派五要素、内存自检一次收口（禁任务后空跑 ctx_reduce）与 2-FAIL 熔断规则。"
             ],
             paths: ["~/.pi/agent/AGENTS.md", "~/.pi/agent/APPEND_SYSTEM.md"],
             links: []
@@ -1326,7 +1327,8 @@ const CONTENT = {
             analogy: "将大规模文件扫描和构建日志隔离在临时子代理上下文中，避免污染主会话并破坏缓存。",
             bullets: [
               "角色定义文件不硬编码具体模型 ID，所有档位统一在 settings.json 中集中维护。",
-              "pi-subagents 0.90.0 提供单行状态摘要与编辑区下方 FleetView 视图。"
+              "pi-subagents 0.90.0 提供单行状态摘要与编辑区下方 FleetView 视图。",
+              "长会话委派 fresh 强模型子代理时，由主会话提炼 300–500 token 的 MC 项目历史约束、已踩坑与精确 git diff 范围写入任务书，避免直接切换模型支付冷缓存税。"
             ],
             paths: ["~/.pi/agent/agents/explore.md", "~/.pi/agent/agents/implement.md", "~/.pi/agent/agents/lead.md"],
             links: [{ name: "pi-subagents", url: "https://github.com/nicobailon/pi-subagents" }]
@@ -1434,7 +1436,7 @@ const CONTENT = {
           {
             id: "in-gov", name: "自动化守卫与配置快照", tag: "24/24 PASS",
             short: "单命令核验配置漂移、工具面字节预算、脱敏开关与回归测试。",
-            lead: "在每次升级或改动后校验 directSchemaChars 预算、脱敏标志、模型角色对齐、权限探针以及 38 文件声明式 SHA-256 快照。",
+            lead: "在每次升级或改动后校验 directSchemaChars 预算、脱敏标志、模型角色对齐、权限探针以及 43 文件声明式 SHA-256 快照。",
             analogy: "把插件升级引发的静默破坏前置为确定性红绿灯检查，避免带病进入日常工作会话。",
             bullets: [
               "内置 4 项升级回归探针：AST 权限解析、atelier 渲染、vision 粘贴与 pi-knowledge 兼容性。",
@@ -1452,7 +1454,7 @@ const CONTENT = {
             lead: "从生产环境派生参数化模板、权限配置、manifest 版本锁与上游补丁集；命中任意密钥或个人标识即中止整批写入。",
             analogy: "保证公开仓库与实测基线保持机械同步，无需手工复制与人工删改敏感信息。",
             bullets: [
-              "内置 38 条自动化测试，覆盖 dry-run 备份渲染、doctor 校验、POSIX/WSL2/Windows 路径处理与回环 stub 验证。",
+              "内置 39 条自动化测试，覆盖 dry-run 备份渲染、doctor 校验、POSIX/WSL2/Windows 路径处理与回环 stub 验证。",
               "提供中英双语 README 与可直接交由人工或 Agent 分步执行的 DEPLOY.md。"
             ],
             paths: ["DEPLOY.md", "manifest.json", "scripts/render.mjs"],

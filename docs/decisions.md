@@ -17,6 +17,7 @@
 | 首轮固定提示词 | 53 → 6 直接工具；系统消息 35,464 → 23,913 字符；首轮 input 25,522 → 13,954 token（−45%）；网关首轮 `in` 中位数 7,785 → 3,953（−49%） | 固定开销压缩成立 |
 | 13 天生产会话复查（2026-11-12 至 11-25，61 个净主会话 / 2,842 次脚本） | 脚本总失败率 **3.48%**（合并长寿会话 5,556 次为 **3.19%**）；`searchTools`/`describeTool` 探测仅占内层调用 **2.2%** 且含探测会话比例由 46% 降至 24% | 无退步信号，不触发“核心工具直出” |
 | 失败根因拆分（99 次失败） | `SyntaxError` **45.5%**、`ReferenceError` **10.1%**、`TypeError` **6.1%**（合计 **61.6%** 为脚本自身 JS 编写错）；参数形态错仅 2 次（2.0%），且均为 `edit` 内容匹配保护而非参数名猜错 | 直出工具无法解决 JS 编写错，反而会把工具面推高到 ≥40k 字符 |
+| Pi `1.9+/1.10.0` + 补丁 6 实测 wire projection | 零写入实测 `directSchemaChars = 7,333` + `sections.codemode = 19,519`（有效工具面 **26,852** 字符，较瘦身前 `<codemode>` 40,226 字符 **−51.5%**） | 低频管理类工具转 `exposure: "deferred"` 后进一步压缩首轮常驻声明 |
 
 **对应治理策略**：
 - **不将核心工具改为直出**，也不盲目放大 `inlineBudget`（此前 12 任务预筛已证伪“不在内联清单就不用 `edit`”的假设，control 组 11/12 任务仍靠 `describeTool` 正常调用 `edit`）；
@@ -65,6 +66,7 @@
 ## 6. 子代理 5 角色分工与 UI 显示
 
 - **角色与模型解耦**：5 个角色文件不硬编码 `model`，通过 `subagents.defaultModel`（`{{MODEL_EXEC}}`）和 `agentOverrides`（`analyze`/`review` 用 `{{MODEL_REVIEW}}`）集中分档；最强模型 `{{MODEL_PLAN}}` 不绑定常驻角色，按需在调用时传 `model:`；
+- **单任务直跑与长会话约束摘要**：目标 `<= 3` 个文件且上下文 `< 30k` 的小单任务直接在主会话 `codemode` 并行完成（避免不必要拆分子代理开销）；跨模块读 `5+` 陌生文件或扫描大日志优先派 `fresh` `explore`；长会话向 `fresh` 强模型子代理委派时，主会话提炼 300–500 token 的 MC 历史约束、已踩坑与精确 `git diff` 范围写入任务书（避免在 200k+ 长会话里直接 `/model` 切强模型付冷缓存税）；
 - **工具面最小权限**：仅 `implement` 与 `lead` 拥有写权限；`explore` 无 shell；`analyze` 与 `review` 仅只读 + 原生 `bash`（带 `toolBudget` 护栏，无改写截断）；
 - **界面精简**：`pi-compact-tools` 采用 `compact` + `normal` 模式，`edit` 默认展开便于人工审查 diff，其余工具折叠；`pi-subagents` 采用单行摘要 + FleetView 展示，关闭重复的 async widget；`pi-atelier` 保留自定义编辑器/侧栏/底栏。
 
@@ -72,7 +74,8 @@
 
 ## 7. 其他基础护栏配置
 
-- `retry.provider.timeoutMs: 3600000`、`maxRetries: 0`：避免客户端与 Magpie 网关双层重试叠加放大延迟；
+- `retry.provider.timeoutMs: 3600000`、`maxRetries: 0`、`httpIdleTimeoutMs: 120000`：避免客户端与 Magpie 网关双层重试叠加放大延迟，同时将连接空闲超时由 600s 收紧至 120s，缩短异常上游静默挂死的失败发现时间；
+- **交付收敛纪律**：一次性自检走内存执行（`node --input-type=module -e` / `python3 -c`）而非落盘临时脚本，将最终测试与 `git status` 合并进最后一次 `codemode` 调用一次收口，严禁在任务完成后另开回合空跑 `ctx_reduce`；
 - `compaction` / `branchSummary` 显式声明 `reserveTokens`：防止上游默认值变动引发行为漂移；
 - `notices.cacheMisses / cacheWarming / compactionCosts / reasoningDrops: true`：保留缓存未命中与压缩成本提示便于观测（Pi `1.6.1` 起 `showCacheMissNotices` 已拆成这四项；Pi `1.7.0` 已彻底移除安装遥测与 `enableInstallTelemetry` 设置）。
 
