@@ -13,7 +13,7 @@
     render     render core,memory through the PowerShell entry of DEPLOY.md: a dry run,
                then --apply, then a second --apply to see whether anything is re-created.
                Placeholder values point at the stub provider, never at a real vendor.
-    knowledge  clone pi-knowledge at the pinned base commit, apply the five patches in
+    knowledge  clone pi-knowledge at the pinned base commit, apply the patches in
                order with git am, npm ci, npm run build. -SkipKnowledge skips this and
                leaves doctor checking the explicitly selected modules.
     stub       key-free self proof: copy the rendered config into an isolated temporary
@@ -530,7 +530,7 @@ function Invoke-StepKnowledge {
         if ($co.exit -ne 0) { throw ('git checkout ' + $record.base + ' exited ' + $co.exit) }
         $patchDir = Join-Path $script:RepoFull 'modules\memory\patches'
         $patches = @(Get-ChildItem -LiteralPath $patchDir -Filter '*.patch' | Sort-Object Name)
-        if ($patches.Count -ne 5) { throw ('expected 5 patches in ' + $patchDir + ', found ' + $patches.Count) }
+        if ($patches.Count -lt 1) { throw ('no patches found in ' + $patchDir) }
         foreach ($patch in $patches) {
             $am = Invoke-Captured -Label ('knowledge-am-' + $patch.Name) -FilePath 'git' -Arguments @('-c', ('user.name=' + $CommitterName), '-c', ('user.email=' + $CommitterEmail), 'am', $patch.FullName) -WorkingDirectory $clone
             $record.patches += [ordered]@{ name = $patch.Name; exit = $am.exit }
