@@ -6,9 +6,9 @@ A shareable, evidence-backed configuration bundle for the [Pi coding agent](http
 
 ## Highlights
 
-- **Minimal Tool Surface (`codemode: only`)**: Exposes only 6 direct tools to the model; the remaining 50+ tools stay inside Pi's QuickJS sandbox and are discovered on demand via `searchTools()` / `describeTool()`. Cut first-turn prompt overhead by ~45% and verified across 13 days of real production sessions (2,842 scripts, 3.48% failure rate, zero regression).
+- **Minimal Tool Surface (`codemode: only`)**: Exposes only 6 direct tools to the model; secondary/admin tools stay deferred (`exposure: "deferred"`) and are discovered on demand via Pi 1.9's `await api(...)`. Cut first-turn `<codemode>` prompt bloat by >50% and verified across real production sessions.
 - **Layered Prompt Split (`AGENTS.md` + `APPEND_SYSTEM.md`)**: Keeps `AGENTS.md` to 1.2 KB of pure-English universal guardrails (−83%) shared across all roles while moving main-session routing, delegation, and memory rules into `APPEND_SYSTEM.md` (skipped by `fresh` subagents, reducing subagent input tokens by 22%–60% in measured runs).
-- **Two-Layer Permission Gate + Auto-Review**: Ships `@gotgenes/pi-permission-system` (bash AST decomposition, fine-grained command globs, `rtk` command-effect awareness, external-directory & sensitive-path guards) chained with `@mzwing/pi-permission-auto-review` (`codex` preset) so routine commands pass at 0 ms while risky actions are reviewed or escalated.
+- **Two-Layer Permission Gate + Auto-Review**: Ships `@gotgenes/pi-permission-system` (bash AST decomposition, fine-grained command globs, external-directory & sensitive-path guards) chained with `@mzwing/pi-permission-auto-review` (`codex` preset) so routine commands pass at 0 ms while risky actions are reviewed or escalated.
 - **Role-Based Subagent Delegation**: 5 specialized roles (`explore`, `implement`, `lead`, `analyze`, `review`) decoupled from concrete model IDs—cheap execution model for bulk work, stronger heterogeneous model for analysis/review, and flagship model reserved for explicit `model:` overrides.
 - **Layered, Isolated Memory**: Lightweight `RESIDENT.md` facts injected every turn, on-demand personal/note retrieval via patched `pi-knowledge`, and long-session compaction + project memory via Magic Context.
 - **Magpie Gateway Integration**: Unified model routing, request redaction, image/video generation, anti-scrape `web_fetch` fallback, and routed skill/MCP discovery.
@@ -21,11 +21,11 @@ flowchart TD
     PI --> UI[Display: pi-atelier 0.22.0 + pi-compact-tools 0.18.0 + vision 0.5.3]
     PI --> CM[Tool Surface: codemode.mode = only / 6 direct tools]
     CM --> SUB[Subagents: pi-subagents 0.90.0<br/>explore / implement / lead / analyze / review]
-    CM --> SHELL[Shell: bash + rtk.ts rewrite]
+    CM --> SHELL[Shell: native bash]
     SHELL & SUB --> PERM[Permission Gate: pi-permission-system 51.0.0<br/>AST rules + external_directory/path_write guards]
     PERM --> REV[Auto-Review: pi-permission-auto-review 1.0.2]
     PI --> MEM1[Project Memory & Compaction: Magic Context]
-    PI --> MEM2[Personal Knowledge: resident-memory + pi-knowledge 0.15.0 + 5 patches]
+    PI --> MEM2[Personal Knowledge: resident-memory + pi-knowledge 0.15.0 + 6 patches]
     PI --> MG[Magpie Gateway: model routing, redaction, media & skill router]
 ```
 
@@ -61,21 +61,21 @@ flowchart TD
 
 | Module | Contents | Recommendation | Docs |
 | --- | --- | --- | --- |
-| **core** | `settings.json`, `AGENTS.md`, `APPEND_SYSTEM.md`, 5 subagent roles, `compact-tools.json`, `pi-permission-system` + `pi-permission-auto-review` configs, `web-search.json`, `rtk.ts` | Required | [DEPLOY.md](DEPLOY.md) |
-| **memory** | Magic Context (pinned in `manifest.json`), `resident-memory.ts`, `RESIDENT.template.md`, `pi-knowledge` `0.15.0` + 5 patches (optional QML grammar, structured sections) | Required | [modules/memory](modules/memory/README.md) |
+| **core** | `settings.json`, `AGENTS.md`, `APPEND_SYSTEM.md`, 5 subagent roles, `compact-tools.json`, `pi-permission-system` + `pi-permission-auto-review` configs, `web-search.json` | Required | [DEPLOY.md](DEPLOY.md) |
+| **memory** | Magic Context (pinned in `manifest.json`), `resident-memory.ts`, `RESIDENT.template.md`, `pi-knowledge` `0.15.0` + 6 patches (optional QML grammar, structured sections, deferred admin tools) | Required | [modules/memory](modules/memory/README.md) |
 | **magpie** | Magpie gateway extension, `mcp.json.example`, routing & redaction guide | Required | [modules/magpie](modules/magpie/README.md) |
 | **macos** | `herdr-agent-state.ts`, `herdr-question-blocked.ts`, `ego-gc.ts` (darwin only) | Required on macOS | [modules/macos](modules/macos/README.md) |
 | **pdf** | Local PyMuPDF PDF → Markdown endpoint + launchd / systemd / Windows task adapters | Optional | [modules/pdf](modules/pdf/README.md) |
 
 > **Fastest way to try (`core`-only)**: Want to evaluate `codemode: only`, 5-role subagents, and the two-layer permission gate in ~10 minutes before setting up Magpie or `pi-knowledge`? Render `--modules core` directly against any OpenAI/Anthropic-compatible provider, verify with `doctor.mjs --modules core`, then add `magpie` and `memory` when ready for the full stack.
 >
-> **Optional companion extension (`pi-codex-exec`, MIT)**: This portable bundle defaults to built-in `bash` + `rtk.ts`. If you want single-track PTY execution (`exec_command` + `pty_session` + `write_stdin`) and macOS Seatbelt write protection with live `/sandbox` toggling, see the standalone [`pi-codex-exec`](https://github.com/akir1n/pi-codex-exec) repository (`v1.4.0`).
+> **Optional companion extension (`pi-codex-exec`, MIT)**: This portable bundle defaults to built-in `bash`. If you want single-track PTY execution (`exec_command` + `pty_session` + `write_stdin`) and macOS Seatbelt write protection with live `/sandbox` toggling, see the standalone [`pi-codex-exec`](https://github.com/akir1n/pi-codex-exec) repository (`v1.4.0`).
 
 ## Boundaries & Honest Limits
 
 - **Primary maintenance target**: Guaranteed and actively tested on **macOS arm64**; WSL2 / Windows / Linux follow the support table above.
 - **Permission gate defaults**: `settings.json` sets `defaultProjectTrust: "always"` and relies on `pi-permission-system` + `pi-permission-auto-review` for command/path gating. Review `config/pi-permission-system/config.json` and `config/pi-permission-auto-review/config.json` to match your own sensitive paths before enabling auto-review.
-- **External CLIs**: `agent-browser` CLI (`>=0.45.0` for `pi-agent-browser-native`, exact pin in `manifest.json`) and `rtk` (`>=1.1.0`) are installed separately.
+- **External CLIs**: `agent-browser` CLI (`>=0.45.0` for `pi-agent-browser-native`, exact pin in `manifest.json`) is installed separately.
 - **Scope**: This repository delivers a clean, repeatable initial setup. Track ongoing upgrades and rollback snapshots in your own local maintenance repo using [docs/upgrade.md](docs/upgrade.md).
 
 ## Repository Layout
@@ -86,7 +86,6 @@ akis-pi/
 ├── DEPLOY.md           Step-by-step POSIX / PowerShell / WSL2 deployment guide
 ├── manifest.json       Pinned versions, module ownership & platform tags
 ├── config/             Parameterised templates (settings, rules, roles, permission configs)
-├── extensions/         rtk.ts (bash output compression & rewrite hook)
 ├── skills/             pi-workflow-notes (multi-step workflow guidance)
 ├── modules/            memory, macos, pdf, magpie modules & patches
 ├── scripts/            render.mjs (dry-run + backup), doctor.mjs, deploy-check.mjs, tests

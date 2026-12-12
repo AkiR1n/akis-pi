@@ -123,24 +123,9 @@ node --version && npm --version
 
 默认模板不写 npmCommand，Pi 使用普通 npm。只有 POSIX 上显式给 render 加 `--mise` 或 `--set USE_MISE=true` 才生成 `mise exec node@24.22.3 -- npm`；加之前先单独验证 `mise exec node@24.22.3 -- npm --version`。不要用 node/24 别名代替精确版本。
 
-装 core 的 bash 重写所需 RTK，任选其一：
-
-```sh
-brew install rtk                     # macOS
-# 非 brew：从 https://github.com/rtk-ai/rtk/releases/tag/v1.1.0 下载对应平台压缩包，
-# 解压后把 rtk 放进 PATH。不要用 cargo install rtk：crates.io 上的 rtk 是另一个同名项目。
-```
-
-Windows 取同一 release 的 `rtk-x86_64-pc-windows-msvc.zip`，解压到 PATH 上的目录（例如 `%USERPROFILE%\bin`），再新开终端：
-
-```powershell
-rtk --version
-rtk rewrite --help
-```
-
-**检查**：`node --version`、`npm --version`、`rtk --version`、`rtk rewrite --help`。
-**期望**：Node v24.22.3；RTK 1.1.0 且支持 `rewrite`（至少 ≥0.23.0 才有该子命令）。
-**失败怎么办**：brew 给的是更高版本就记录差异；RTK 缺失或没有 `rewrite` 时扩展放行原 bash，doctor 报 WARN，不要报告“已生效”。非 brew / Linux 安装未实测，失败查原始输出。
+**检查**：`node --version`、`npm --version`。
+**期望**：Node v24.22.3。
+**失败怎么办**：若版本不在 `24.22.3`（尤其是 `24.19.0–24.21.x`），先切回 `24.22.3` 再继续。
 
 ## 2. 装 Pi（二选一）
 
@@ -220,7 +205,7 @@ pi --list-models
 ```
 
 **期望**：exit 0，终端没有 stderr 输出，列表含上面填写的模型。
-**失败怎么办**：唯一允许的 stderr 是未装 rtk 时的 `[rtk] rtk binary not found in PATH — extension disabled`（装好后为空）。报 no models / Failed to load extension 时先查配置与扩展加载；`--offline` 不阻止模型请求，不能用它保证离线。有 key 时可额外执行 `pi --provider '<供应商 id>' --model '<主模型 id>' --print 'reply with the single word ok'`，期望回 `ok`；没有 key 用文末回环 stub 验证步骤 3、7、8。
+**失败怎么办**：报 no models / Failed to load extension 时先查配置与扩展加载；`--offline` 不阻止模型请求，不能用它保证离线。有 key 时可额外执行 `pi --provider '<供应商 id>' --model '<主模型 id>' --print 'reply with the single word ok'`，期望回 `ok`；没有 key 用文末回环 stub 验证步骤 3、7、8。
 
 ## 4. 按实际所需模块渲染
 

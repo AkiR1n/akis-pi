@@ -22,7 +22,6 @@ const REQUIRED_CORE = [
   'AGENTS.md',
   'APPEND_SYSTEM.md',
   'compact-tools.json',
-  'extensions/rtk.ts',
   'extensions/subagent/config.json',
   'prompts/delegate.md',
   'skills/pi-workflow-notes/SKILL.md',
@@ -221,14 +220,6 @@ function main() {
       add(actual ? versionStatus(actual, component.version, component.id === 'pi-magic-context') : 'FAIL',
         'manifest version ' + component.id, 'installed ' + (actual || 'missing') + ', manifest ' + component.version + (actual ? '' : '; install in DEPLOY.md step 5 (memory: step 9)'));
     }
-  });
-
-  guard(() => {
-    try {
-      const version = invoke('rtk', ['--version'], { encoding: 'utf8', timeout: 5000 }).trim();
-      invoke('rtk', ['rewrite', '--help'], { stdio: 'pipe', timeout: 5000 });
-      add('PASS', 'rtk rewrite', version);
-    } catch { add('WARN', 'rtk rewrite', 'rtk missing or rewrite unavailable; install/check in DEPLOY.md step 1'); }
   });
 
   // 3. Required files for the selected modules

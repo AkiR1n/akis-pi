@@ -73,12 +73,19 @@
       "themes": []
     },
     "npm:pi-mobile@0.4.0",
-    "npm:@injaneity/pi-computer-use@0.5.1",
+    {
+      "source": "npm:@injaneity/pi-computer-use@0.5.1",
+      "extensions": []
+    },
     "{{HOME}}/.pi/vendor/pi-knowledge",
     "npm:pi-away@0.1.5",
-    "npm:pi-mox@0.5.0",
+    {
+      "source": "npm:pi-mox@0.5.0",
+      "extensions": []
+    },
     {
       "source": "npm:pi-schedule@0.6.1",
+      "extensions": [],
       "skills": []
     },
     "npm:@getpipher/vision@0.5.3",

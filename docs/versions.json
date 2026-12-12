@@ -9,9 +9,8 @@
   "components": {
     "pi": "1.9.1",
     "node": "24.22.3",
-    "rtk": "1.1.0",
     "pi-magic-context": "0.49.132",
-    "pi-knowledge": "0.15.0+5patches",
+    "pi-knowledge": "0.15.0+6patches",
     "pi-web-access": "0.48.0",
     "pi-atelier": "0.22.0",
     "pi-native-questions": "0.2.0",

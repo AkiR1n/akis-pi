@@ -74,8 +74,8 @@ test('doctor rejects pinned role models and missing child-only extensions', (t) 
  const extDir = path.join(agent, 'extensions');
  fs.mkdirSync(agentsDir, { recursive: true });
  fs.mkdirSync(extDir, { recursive: true });
- const rtk = path.join(extDir, 'rtk.ts');
- fs.writeFileSync(rtk, 'export default function () {}\n');
+ const ext = path.join(extDir, 'sample-ext.ts');
+ fs.writeFileSync(ext, 'export default function () {}\n');
  const writeRole = (name, body) => fs.writeFileSync(path.join(agentsDir, name), body);
  const base = (extra) => ['---', 'name: review', 'thinking: high', ...extra, '---', '', 'Body.', ''].join('\n');
  const roles = () => {
@@ -84,7 +84,7 @@ test('doctor rejects pinned role models and missing child-only extensions', (t) 
   return output.results.find((entry) => entry.label === 'subagent roles');
  };
 
- writeRole('review.md', base(['subagentOnlyExtensions: ' + rtk]));
+ writeRole('review.md', base(['subagentOnlyExtensions: ' + ext]));
  const healthy = roles();
  assert.equal(healthy.status, 'PASS', healthy.detail);
 
@@ -112,13 +112,13 @@ test('doctor accepts Windows absolute role extension paths and block-style lists
  };
 
  // A Windows path is absolute; on this host it simply does not exist, which is the honest report.
- const windows = runRole('review.md', ['---', 'name: review', 'subagentOnlyExtensions: C:\\ext\\rtk.ts', '---', '', 'Body.', ''].join('\n'));
+ const windows = runRole('review.md', ['---', 'name: review', 'subagentOnlyExtensions: C:\\ext\\sample-ext.ts', '---', '', 'Body.', ''].join('\n'));
  assert.equal(windows.status, 'FAIL');
  assert.ok(windows.detail.includes('extension missing'), windows.detail);
  assert.ok(!windows.detail.includes('not absolute'), windows.detail);
 
  // Block-style lists are valid frontmatter and must be inspected too.
- const block = runRole('review.md', ['---', 'name: review', 'subagentOnlyExtensions:', '  - /nonexistent/rtk.ts', '---', '', 'Body.', ''].join('\n'));
+ const block = runRole('review.md', ['---', 'name: review', 'subagentOnlyExtensions:', '  - /nonexistent/sample-ext.ts', '---', '', 'Body.', ''].join('\n'));
  assert.equal(block.status, 'FAIL');
  assert.ok(block.detail.includes('extension missing'), block.detail);
 });

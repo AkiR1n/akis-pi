@@ -470,7 +470,6 @@ function Invoke-StepRender {
             (Join-Path $AgentDir 'AGENTS.md'),
             (Join-Path $AgentDir 'APPEND_SYSTEM.md'),
             (Join-Path $AgentDir 'compact-tools.json'),
-            (Join-Path $AgentDir 'extensions\rtk.ts'),
             (Join-Path $AgentDir 'extensions\subagent\config.json')
         )
         if ($Modules -match 'memory') {

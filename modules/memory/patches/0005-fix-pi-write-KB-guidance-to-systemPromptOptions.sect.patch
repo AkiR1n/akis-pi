@@ -1,7 +1,7 @@
 From 466e01aac8d7d6012132e35162d5f71f4d1d4e2f Mon Sep 17 00:00:00 2001
 From: AkiyamaRin <akir1n@outlook.com>
 Date: Thu, 10 Dec 2026 07:03:54 +0800
-Subject: [PATCH 5/5] fix(pi): write KB guidance to
+Subject: [PATCH 5/6] fix(pi): write KB guidance to
  systemPromptOptions.sections.knowledge
 
 ---

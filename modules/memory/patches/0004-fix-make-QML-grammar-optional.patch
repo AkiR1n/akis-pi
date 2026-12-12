@@ -1,7 +1,7 @@
 From 37f81138c912b41bcc6824516dba8643419879c7 Mon Sep 17 00:00:00 2001
 From: AkiyamaRin <akir1n@outlook.com>
 Date: Mon, 16 Nov 2026 12:58:43 +0800
-Subject: [PATCH 4/5] fix: make QML grammar optional
+Subject: [PATCH 4/6] fix: make QML grammar optional
 
 tree-sitter-qmljs ships no prebuilt binaries, so npm ci needs a native
 toolchain on platforms without one (native Windows, linux-arm64). Move it to

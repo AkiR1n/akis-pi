@@ -5,7 +5,6 @@ thinking: high
 advertise: true
 acceptanceRole: read-only
 tools: read, grep, find, ls, bash, web_search, fetch_content, get_search_content, source_check
-subagentOnlyExtensions: {{AGENT_DIR}}/extensions/rtk.ts
 inheritProjectContext: true
 inheritGlobalContext: true
 toolBudget: {"soft":200,"hard":300,"block":["read","grep","find","ls","bash","web_search","fetch_content","get_search_content","source_check"]}

@@ -1,7 +1,7 @@
 From 843689616034ae043ef676356ce8e0e9864d9c72 Mon Sep 17 00:00:00 2001
 From: AkiyamaRin <akir1n@outlook.com>
 Date: Mon, 16 Nov 2026 12:58:43 +0800
-Subject: [PATCH 2/5] fix(indexer): record real source spans for markdown
+Subject: [PATCH 2/6] fix(indexer): record real source spans for markdown
  chunks
 
 chunkMarkdown used the section's last line as the start of every chunk after the

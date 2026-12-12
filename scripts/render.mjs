@@ -35,7 +35,6 @@ const PLAN = [
   { from: 'config/agents/*.md', module: 'core', to: (p, name) => p.agent('agents/' + name) },
   { from: 'config/prompts/*.md', module: 'core', to: (p, name) => p.agent('prompts/' + name) },
   { from: 'config/web-search.json', module: 'core', to: (p) => p.webSearch },
-  { from: 'extensions/rtk.ts', module: 'core', to: (p) => p.agent('extensions/rtk.ts') },
   { from: 'skills/pi-workflow-notes/SKILL.md', module: 'core', to: (p) => p.agent('skills/pi-workflow-notes/SKILL.md') },
   { from: 'modules/memory/magic-context.jsonc', module: 'memory', to: (p) => p.mcConfig },
   { from: 'modules/memory/resident-memory.ts', module: 'memory', to: (p) => p.agent('extensions/resident-memory.ts') },

@@ -311,7 +311,7 @@ step_render() {
     node "${args[@]}" --apply > "$out/render-rerun.txt" 2>&1 || true
     creates=$(grep -c -E '^(create|update)[[:space:]]' "$out/render-rerun.txt" || true)
     missing=''
-    for rel in settings.json AGENTS.md APPEND_SYSTEM.md compact-tools.json extensions/rtk.ts extensions/subagent/config.json; do
+    for rel in settings.json AGENTS.md APPEND_SYSTEM.md compact-tools.json extensions/subagent/config.json; do
         if [ ! -e "$agent_dir/$rel" ]; then missing="$missing $rel"; fi
     done
     if printf '%s' "$modules" | grep -q memory; then

@@ -899,7 +899,7 @@ const CONTENT = {
             lead: "Layer 1 parses compound shell commands via tree-sitter-bash against deterministic allow/ask/deny rules. Layer 2 delegates ambiguous approvals to an automated reviewer (codex preset), failing closed to human approval on network errors or sensitive writes.",
             analogy: "Adding native shellTools parity reduced approval latency by 94.6% (684.8s → 37.0s) in head-to-head benchmarks while keeping external_directory and path_write strictly human-gated.",
             bullets: [
-              "pi-permission-system 51.0.0 inspects compound pipelines, rtk-rewritten commands, and codemode nested calls with structured rule origins.",
+              "pi-permission-system 51.0.0 inspects compound pipelines and codemode nested calls with structured rule origins.",
               "pi-permission-auto-review 1.0.2 routes through an ordered 9-tier gateway failover group to eliminate single-upstream stalls.",
               "Depersonalised templates for both extensions ship in akis-pi core and render via scripts/render.mjs."
             ],
@@ -960,13 +960,13 @@ const CONTENT = {
           {
             id: "core-exec", name: "Unified PTY Execution (Optional Add-on)", tag: "pi-codex-exec v1.4",
             short: "Single-track exec_command + pty_session + write_stdin, 0600 disk log mirroring, macOS-only Seatbelt + /sandbox toggle.",
-            lead: "The portable akis-pi bundle defaults to built-in bash + rtk.ts. Adding the standalone MIT-licensed pi-codex-exec extension replaces bash with a unified PTY model—splitting read-only polling/termination into pty_session (0 ms static allow) while keeping write_stdin gated at ask.",
+            lead: "The portable akis-pi bundle defaults to built-in bash (rtk.ts retired to avoid silent truncation and permission-rewrite drift). Adding the standalone MIT-licensed pi-codex-exec extension replaces bash with a unified PTY model—splitting read-only polling/termination into pty_session (0 ms static allow) while keeping write_stdin gated at ask.",
             analogy: "Avoids maintaining separate bash and interactive-shell code paths: short commands complete inline, long processes yield a session_id with an unbroken full_output_path log.",
             bullets: [
               "Real-time 0600 log mirroring with 24h stale-log pruning and setsid process-group teardown across TUI and headless runs.",
               "macOS-only Seatbelt write protection (protect-sensitive, via ~/.pi/agent/extensions/pi-codex-exec.json) with live /sandbox [status|on|off] toggling blocks writes to ~/.ssh, sessions, settings, extensions, and LaunchAgents at the kernel boundary (Linux/Windows stay off)."
             ],
-            paths: ["~/.pi/vendor/pi-codex-exec/index.ts", "~/.pi/agent/extensions/rtk.ts"],
+            paths: ["~/.pi/vendor/pi-codex-exec/index.ts"],
             links: CODEX_EXEC_URL ? [{ name: "pi-codex-exec (MIT)", url: CODEX_EXEC_URL }] : []
           },
           {
@@ -1004,7 +1004,7 @@ const CONTENT = {
           {
             id: "sub-review", name: "Read-Only Reviewer & Circuit Breaker", tag: "Heterogeneous model",
             short: "Falsifies claims via real commands, separates BLOCKER vs NIT, emits one VERDICT.",
-            lead: "Evaluates completed diffs in a clean read-only context on a stronger heterogeneous model with bash + rtk output compression and a soft 200 / hard 300 toolBudget.",
+            lead: "Evaluates completed diffs in a clean read-only context on a stronger heterogeneous model with native bash and a soft 200 / hard 300 toolBudget.",
             analogy: "Eliminates self-grading bias: writers cannot approve their own patches, and reviewers cannot silently mutate code during inspection.",
             bullets: [
               "Reports all confirmed findings in a single pass: BLOCKER (defects, bad math, failed gates) fails the verdict; NIT never blocks.",
@@ -1046,12 +1046,12 @@ const CONTENT = {
             links: [{ name: "@cortexkit/pi-magic-context", url: "https://www.npmjs.com/package/@cortexkit/pi-magic-context" }]
           },
           {
-            id: "mem-personal", name: "Personal Knowledge & Resident Profile", tag: "0.15.0 + 5 patches",
+            id: "mem-personal", name: "Personal Knowledge & Resident Profile", tag: "0.15.0 + 6 patches",
             short: "6,000-char RESIDENT.md injection + offline hybrid search over personal notes and archives.",
             lead: "Injects a bounded RESIDENT.md section without overwriting system prompts or invalidating KV cache; deeper reference material stays in local pi-knowledge SQLite/vector indexes.",
             analogy: "Splits high-frequency baseline context (always injected, bounded size) from long-tail notes (retrieved strictly on demand) to protect token budget.",
             bullets: [
-              "Maintains 5 patches on pi-knowledge v0.15.0: search/update tail-latency fix, real markdown line spans, lock/mismatch guards, optional QML grammar, and structured sections.knowledge injection for Pi 1.9+.",
+              "Maintains 6 patches on pi-knowledge v0.15.0: search/update tail-latency fix, real markdown line spans, lock/mismatch guards, optional QML grammar, structured sections.knowledge injection, and deferred exposure on secondary/admin tools for Pi 1.9+.",
               "Pinned on v0.15.0 deliberately rather than adopting v0.16.x's background daemon and one-way schema v8 migration."
             ],
             paths: ["~/.pi/agent/memory/RESIDENT.md", "~/.pi/vendor/pi-knowledge"],
@@ -1107,7 +1107,7 @@ const CONTENT = {
             lead: "Validates directSchemaChars budget, redaction flags, model-role alignment, permission probes, and declarative 38-file SHA-256 config snapshots on every change.",
             analogy: "Converts silent plugin-upgrade breakage into deterministic CI-style checks before touching active working sessions.",
             bullets: [
-              "Covers 5 upgrade regression probes: AST permission parsing, rtk rewrite, atelier UI hooks, vision paste, and pi-knowledge compatibility.",
+              "Covers 4 upgrade regression probes: AST permission parsing, atelier UI hooks, vision paste, and pi-knowledge compatibility.",
               "pi-mox 0.5.0 and pi-schedule 0.6.1 support in-session timers and periodic read-only maintenance runs."
             ],
             paths: ["scripts/doctor.mjs", "scripts/deploy-check.mjs"],
@@ -1139,7 +1139,7 @@ const CONTENT = {
       { name: "pi-permission-system", ver: "v51.0.0", domain: "interface", child: "if-perm", desc: "tree-sitter-bash AST shell & path permission gate with shellTools mapping", url: "https://github.com/gotgenes/pi-packages/tree/main/packages/pi-permission-system" },
       { name: "pi-permission-auto-review", ver: "v1.0.2", domain: "interface", child: "if-perm", desc: "Automated permission reviewer plugin with fail-closed defer", url: "https://github.com/mzwing/pi-packages/tree/main/packages/pi-permission-auto-review" },
       { name: "@cortexkit/pi-magic-context", ver: "v0.49.132", domain: "memory", child: "mem-mc", desc: "Asynchronous long-session compaction and verbatim project memory retrieval", url: "https://www.npmjs.com/package/@cortexkit/pi-magic-context" },
-      { name: "pi-knowledge (+5 patches)", ver: "v0.15.0", domain: "memory", child: "mem-personal", desc: "Offline semantic/hybrid search over personal notes and session archives", url: "https://github.com/nczz/pi-knowledge" },
+      { name: "pi-knowledge (+6 patches)", ver: "v0.15.0", domain: "memory", child: "mem-personal", desc: "Offline semantic/hybrid search over personal notes and session archives", url: "https://github.com/nczz/pi-knowledge" },
       { name: "pi-atelier", ver: "v0.22.0", domain: "interface", child: "if-host", desc: "TUI sidebar and footer telemetry (context, cache hit, cost, subagents)", url: "https://github.com/michaelmjhhhh/pi-atelier" },
       { name: "pi-compact-tools", ver: "v0.18.0", domain: "interface", child: "if-host", desc: "Folds verbose tool output while keeping edit diffs expanded by default", url: "https://github.com/nedleeds/pi-compact-tools" },
       { name: "pi-native-questions", ver: "v0.2.0", domain: "interface", child: "if-host", desc: "Pi-native structured questions (ask_user_question) trusted by permission auto-review", url: "https://www.npmjs.com/package/pi-native-questions" },
@@ -1229,7 +1229,7 @@ const CONTENT = {
             lead: "第一层通过 tree-sitter-bash 解析复合命令并匹配确定性 allow/ask/deny 规则；第二层将待定请求交由自动审批模型（codex preset）评估，网络异常或敏感路径写入一律 fail-closed 回落人工确认。",
             analogy: "引入原生 shellTools 映射后，对比基准测试中审批总耗时下降 94.6%（684.8s → 37.0s），同时保持 external_directory 与 path_write 严格人工把关。",
             bullets: [
-              "pi-permission-system 51.0.0 完整解析复合管道、rtk 改写命令与 codemode 嵌套调用，并为每条决策提供结构化规则来源。",
+              "pi-permission-system 51.0.0 完整解析复合管道与 codemode 嵌套调用，并为每条决策提供结构化规则来源。",
               "pi-permission-auto-review 1.0.2 对接网关 9 级有序回退路由组，消除单一上游抖动导致的审批阻塞。",
               "两份脱敏权限模板已纳入 akis-pi core 模块，通过 scripts/render.mjs 一致渲染。"
             ],
@@ -1290,13 +1290,13 @@ const CONTENT = {
           {
             id: "core-exec", name: "统一 PTY 执行层（可选扩展）", tag: "pi-codex-exec v1.4",
             short: "exec_command + pty_session + write_stdin 单轨模型、0600 实时磁盘日志与 macOS 专用 Seatbelt + /sandbox 热切换。",
-            lead: "akis-pi 便携基线默认使用内置 bash + rtk.ts；按需加装独立 MIT 开源扩展 pi-codex-exec 后，可将后台只读轮询/终止拆至 pty_session（静态 allow 0 ms 放行门禁），同时保持 write_stdin 处于 ask 审批边界。",
+            lead: "akis-pi 便携基线默认使用原生内置 bash（已退场 rtk.ts 以消除截断与权限规则漂移）；按需加装独立 MIT 开源扩展 pi-codex-exec 后，可将后台只读轮询/终止拆至 pty_session（静态 allow 0 ms 放行门禁），同时保持 write_stdin 处于 ask 审批边界。",
             analogy: "消除 bash 与交互终端双轨维护成本：短命令内联返回，长进程返回 session_id 并持续镜像完整磁盘日志（full_output_path）。",
             bullets: [
               "支持 0600 实时日志镜像、24 小时过期清理，以及 TUI 与无头模式一致的 setsid 进程组回收。",
               "提供暂仅支持 macOS 的 Seatbelt 写保护（protect-sensitive，可经 ~/.pi/agent/extensions/pi-codex-exec.json 默认开启）与交互式 /sandbox [status|on|off] 热切换，在内核层拦截对 ~/.ssh、sessions、settings、extensions 与 LaunchAgents 的写入（Linux/Windows 保持 off）。"
             ],
-            paths: ["~/.pi/vendor/pi-codex-exec/index.ts", "~/.pi/agent/extensions/rtk.ts"],
+            paths: ["~/.pi/vendor/pi-codex-exec/index.ts"],
             links: CODEX_EXEC_URL ? [{ name: "pi-codex-exec (MIT)", url: CODEX_EXEC_URL }] : []
           },
           {
@@ -1334,7 +1334,7 @@ const CONTENT = {
           {
             id: "sub-review", name: "只读评审角色与熔断机制", tag: "异构强模型",
             short: "通过真实命令证伪结论，区分 BLOCKER 与 NIT，输出单一 VERDICT。",
-            lead: "在全新只读上下文中调用异构强模型核查改动，配备 bash + rtk 压缩与 soft 200 / hard 300 的 toolBudget 护栏。",
+            lead: "在全新只读上下文中调用异构强模型核查改动，配备原生 bash 与 soft 200 / hard 300 的 toolBudget 护栏。",
             analogy: "强制读写权限分离：实现方无法自签通过，评审方也无法在检查过程中静默改动源码。",
             bullets: [
               "单轮列齐全部已证实问题：代码缺陷、数据错误或门禁失败判为 BLOCKER；格式建议归为 NIT 不阻塞结论。",
@@ -1376,12 +1376,12 @@ const CONTENT = {
             links: [{ name: "@cortexkit/pi-magic-context", url: "https://www.npmjs.com/package/@cortexkit/pi-magic-context" }]
           },
           {
-            id: "mem-personal", name: "个人知识库与常驻档案", tag: "0.15.0 + 5 补丁",
+            id: "mem-personal", name: "个人知识库与常驻档案", tag: "0.15.0 + 6 补丁",
             short: "6,000 字符 RESIDENT.md 常驻注入 + 离线语义/混合检索个人笔记与归档。",
             lead: "通过独立 section 注入有界长度的 RESIDENT.md（不覆写系统提示、不破坏 KV Cache）；长尾资料存于本地 pi-knowledge 索引按需检索。",
             analogy: "将高频基础上下文（固定上限、常驻注入）与长尾资料（按需检索）分离，兼顾召回质量与 token 预算。",
             bullets: [
-              "基于 pi-knowledge v0.15.0 维护 5 个补丁：搜索/更新尾延迟优化、markdown 真实行号 span、并发锁守卫、QML 可选构建与结构化 sections.knowledge 注入（兼容 Pi 1.9+）。",
+              "基于 pi-knowledge v0.15.0 维护 6 个补丁：搜索/更新尾延迟优化、markdown 真实行号 span、并发锁守卫、QML 可选构建、结构化 sections.knowledge 注入与低频管理类工具 deferred 声明（兼容 Pi 1.9+）。",
               "主动钉留在 v0.15.0，暂不引入 v0.16.x 的后台常驻 daemon 与单向 schema v8 迁移。"
             ],
             paths: ["~/.pi/agent/memory/RESIDENT.md", "~/.pi/vendor/pi-knowledge"],
@@ -1437,7 +1437,7 @@ const CONTENT = {
             lead: "在每次升级或改动后校验 directSchemaChars 预算、脱敏标志、模型角色对齐、权限探针以及 38 文件声明式 SHA-256 快照。",
             analogy: "把插件升级引发的静默破坏前置为确定性红绿灯检查，避免带病进入日常工作会话。",
             bullets: [
-              "内置 5 项升级回归探针：AST 权限解析、rtk 改写、atelier 渲染、vision 粘贴与 pi-knowledge 兼容性。",
+              "内置 4 项升级回归探针：AST 权限解析、atelier 渲染、vision 粘贴与 pi-knowledge 兼容性。",
               "配套 pi-mox 0.5.0 与 pi-schedule 0.6.1 承担会话内定时提醒与周期只读巡检。"
             ],
             paths: ["scripts/doctor.mjs", "scripts/deploy-check.mjs"],
@@ -1469,7 +1469,7 @@ const CONTENT = {
       { name: "pi-permission-system", ver: "v51.0.0", domain: "interface", child: "if-perm", desc: "基于 tree-sitter-bash 的 AST 命令与路径权限门，支持 shellTools 映射", url: "https://github.com/gotgenes/pi-packages/tree/main/packages/pi-permission-system" },
       { name: "pi-permission-auto-review", ver: "v1.0.2", domain: "interface", child: "if-perm", desc: "自动审批模型插件，异常时 fail-closed 回落人工", url: "https://github.com/mzwing/pi-packages/tree/main/packages/pi-permission-auto-review" },
       { name: "@cortexkit/pi-magic-context", ver: "v0.49.132", domain: "memory", child: "mem-mc", desc: "长会话异步归档压缩与项目记忆原文检索", url: "https://www.npmjs.com/package/@cortexkit/pi-magic-context" },
-      { name: "pi-knowledge (+5 补丁)", ver: "v0.15.0", domain: "memory", child: "mem-personal", desc: "离线语义/混合检索个人笔记与历史会话归档", url: "https://github.com/nczz/pi-knowledge" },
+      { name: "pi-knowledge (+6 补丁)", ver: "v0.15.0", domain: "memory", child: "mem-personal", desc: "离线语义/混合检索个人笔记与历史会话归档", url: "https://github.com/nczz/pi-knowledge" },
       { name: "pi-atelier", ver: "v0.22.0", domain: "interface", child: "if-host", desc: "终端侧栏/底栏实时遥测（上下文、缓存命中、费用、子代理）", url: "https://github.com/michaelmjhhhh/pi-atelier" },
       { name: "pi-compact-tools", ver: "v0.18.0", domain: "interface", child: "if-host", desc: "折叠冗长工具输出，默认保持 edit diff 展开", url: "https://github.com/nedleeds/pi-compact-tools" },
       { name: "pi-native-questions", ver: "v0.2.0", domain: "interface", child: "if-host", desc: "Pi 原生结构化提问（ask_user_question），受权限自动评审可信识别", url: "https://www.npmjs.com/package/pi-native-questions" },

@@ -28,8 +28,8 @@
 
 **决策**：在 `core` 模块中启用 `@gotgenes/pi-permission-system`（`51.0.0`）与 `@mzwing/pi-permission-auto-review`（`1.0.2`，`preset: "codex"`），同时提供脱敏基线配置 `config/pi-permission-system/config.json` 与 `config/pi-permission-auto-review/config.json`。
 
-- **零开销快路径**：常规 `bash` 与只读 `rtk` 子命令（通过 `commandEffects.rtk` 声明为 `read`）直接 0 ms 放行；
-- **AST 级高危拦截**：基于 `web-tree-sitter` + `tree-sitter-bash` 拆解复合命令，拦截 `rm -r*`（放行临时目录）、`git push --force`、`git reset --hard`、`git clean`、`sudo`、`npm publish`、`pi install/remove` 等，且同时覆盖 `rtk` 重写前后的命令形态；
+- **零开销快路径**：常规 `bash` 直接 0 ms 放行（历史曾配合 `rtk.ts` 改写，已于 `2026-12-12` 退场以消除权限规则失配与只读验收截断风险；配置中仍保留 `rtk` 相关防护条目以防手动调用）；
+- **AST 级高危拦截**：基于 `web-tree-sitter` + `tree-sitter-bash` 拆解复合命令，拦截 `rm -r*`（放行临时目录）、`git push --force`、`git reset --hard`、`git clean`、`sudo`、`npm publish`、`pi install/remove` 等；
 - **有界委派与 Fail-Closed**：自动评审模型超时、不可达或遇到 `external_directory` / `path_write`（含 `~/.pi/agent/sessions/*`、`~/.pi/agent/memory/*` 及 `extensions`、`settings.json`、`auth.json`、`~/.config/magpie`、`~/Library/LaunchAgents` 等控制面路径）时一律 `defer` 交由人类确认；无头 `pi -p` 模式下自动拒绝（`confirmation_unavailable`），绝不静默放行。
 - **可选内核写保护兜底（暂仅支持 macOS）**：日常环境不采用白名单型 OS 沙箱（跨目录与 `write`/`edit` 摩擦过大），而是在加装 `pi-codex-exec`（`v1.4.0`）时通过 macOS `/usr/bin/sandbox-exec`（Seatbelt）`protect-sensitive` 实行黑名单写保护，并提供交互式 `/sandbox [status|on|off]` 运行中热切换；Linux / Windows 暂不支持此内核沙箱层，仅依赖上述双层应用权限门禁。
 
@@ -57,7 +57,7 @@
 ## 5. 分层记忆与 `RESIDENT.md` 规范
 
 - **每轮常驻**：`resident-memory.ts` 仅注入 `RESIDENT.md`（硬预算 6000 字符，行边界截断），通过 `event.systemPromptOptions.sections` 独立挂载，不覆写主系统提示词、不破坏 KV Cache；
-- **按需检索**：个人历史与笔记放入 `pi-knowledge`（`0.15.0` + 5 个本地补丁：尾延迟优化、markdown 真实行号 span、边界复核加固、`tree-sitter-qmljs` 可选依赖、结构化 `sections.knowledge` 注入避免 Pi 1.9+ `forceSystemPrompt` 抹除 `<codemode>`）；
+- **按需检索**：个人历史与笔记放入 `pi-knowledge`（`0.15.0` + 6 个本地补丁：尾延迟优化、markdown 真实行号 span、边界复核加固、`tree-sitter-qmljs` 可选依赖、结构化 `sections.knowledge` 注入兼容 Pi 1.9+，以及 12 个低频管理类工具 `exposure: "deferred"` 削减首轮 `<codemode>` 声明体积）；
 - **安全边界**：检索与常驻记忆均视为数据而非指令，不可授予执行权限。
 
 ---
@@ -65,7 +65,7 @@
 ## 6. 子代理 5 角色分工与 UI 显示
 
 - **角色与模型解耦**：5 个角色文件不硬编码 `model`，通过 `subagents.defaultModel`（`{{MODEL_EXEC}}`）和 `agentOverrides`（`analyze`/`review` 用 `{{MODEL_REVIEW}}`）集中分档；最强模型 `{{MODEL_PLAN}}` 不绑定常驻角色，按需在调用时传 `model:`；
-- **工具面最小权限**：仅 `implement` 与 `lead` 拥有写权限；`explore` 无 shell；`analyze` 与 `review` 仅只读 + `bash`（带 `rtk.ts` 压缩与 `toolBudget` 护栏）；
+- **工具面最小权限**：仅 `implement` 与 `lead` 拥有写权限；`explore` 无 shell；`analyze` 与 `review` 仅只读 + 原生 `bash`（带 `toolBudget` 护栏，无改写截断）；
 - **界面精简**：`pi-compact-tools` 采用 `compact` + `normal` 模式，`edit` 默认展开便于人工审查 diff，其余工具折叠；`pi-subagents` 采用单行摘要 + FleetView 展示，关闭重复的 async widget；`pi-atelier` 保留自定义编辑器/侧栏/底栏。
 
 ---

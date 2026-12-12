@@ -101,7 +101,7 @@ test('CJK/space repository location renders correctly; doctor reads BOM and repo
   const f = fixture(t);
   const repo = path.join(f.tmp, '中文 仓库');
   fs.mkdirSync(repo);
-  for (const name of ['scripts', 'config', 'modules', 'extensions', 'skills', 'manifest.json']) fs.cpSync(path.join(root, name), path.join(repo, name), { recursive: true });
+  for (const name of ['scripts', 'config', 'modules', 'skills', 'manifest.json']) fs.cpSync(path.join(root, name), path.join(repo, name), { recursive: true });
   const result = render(f, ['--modules', 'core,memory,pdf', '--apply'], repo);
   assert.equal(result.status, 0, result.stderr);
   assert.ok(fs.existsSync(path.join(f.agent, 'web-search.json')));

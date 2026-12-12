@@ -1,7 +1,7 @@
 {
   "name": "akis-pi",
   "schemaVersion": 2,
-  "generatedAt": "2026-12-11T14:02:41.383Z",
+  "generatedAt": "2026-12-12T15:51:16.182Z",
   "generatedFrom": "live Pi configuration, read-only (see NEVER_COPIED in export-akis-pi.mjs)",
   "verifiedOn": {
     "os": "macOS 27.2.1",
@@ -63,24 +63,6 @@
       ]
     },
     {
-      "id": "rtk",
-      "source": "https://github.com/rtk-ai/rtk/releases/tag/v1.1.0 or Homebrew rtk",
-      "version": "1.1.0",
-      "level": "pinned-reason",
-      "module": "core",
-      "platforms": [
-        "darwin",
-        "linux",
-        "win32",
-        "wsl"
-      ],
-      "lastVerified": "2026-11-25",
-      "note": "extensions/rtk.ts delegates to rtk rewrite and needs >= 0.23.0 for that subcommand; it fails open otherwise.",
-      "verified": [
-        "darwin-arm64"
-      ]
-    },
-    {
       "id": "pi-magic-context",
       "source": "npm:@cortexkit/pi-magic-context@0.49.132",
       "version": "0.49.132",
@@ -92,14 +74,14 @@
         "win32",
         "wsl"
       ],
-      "lastVerified": "2026-12-08",
+      "lastVerified": "2026-12-11",
       "note": "read the release notes for database migrations before upgrading; MC owns the project-memory store.",
       "verified": []
     },
     {
       "id": "pi-knowledge",
       "source": "https://github.com/nczz/pi-knowledge @ v0.15.0 + modules/memory/patches",
-      "version": "0.15.0+5patches",
+      "version": "0.15.0+6patches",
       "level": "pinned",
       "module": "memory",
       "platforms": [
@@ -108,8 +90,8 @@
         "win32",
         "wsl"
       ],
-      "lastVerified": "2026-12-10",
-      "note": "5 patches on v0.15.0; QML grammar is optional and before_agent_start writes structured sections.knowledge (Pi 1.9+ codemode compatibility). Apply with git am, then npm ci and npm run build.",
+      "lastVerified": "2026-12-12",
+      "note": "6 patches on v0.15.0; QML grammar is optional, before_agent_start writes structured sections.knowledge, and secondary/admin tools use deferred exposure for Pi 1.9+ codemode. Apply with git am, then npm ci and npm run build.",
       "verified": []
     },
     {
@@ -257,6 +239,9 @@
         "wsl"
       ],
       "lastVerified": "2026-12-08",
+      "resourceFilters": {
+        "extensions": []
+      },
       "verified": [
         "darwin-arm64",
         "wsl-x64"
@@ -290,6 +275,9 @@
         "wsl"
       ],
       "lastVerified": "2026-12-08",
+      "resourceFilters": {
+        "extensions": []
+      },
       "verified": [
         "darwin-arm64"
       ]
@@ -307,6 +295,9 @@
         "wsl"
       ],
       "lastVerified": "2026-12-08",
+      "resourceFilters": {
+        "extensions": []
+      },
       "verified": [
         "darwin-arm64"
       ]
@@ -460,7 +451,7 @@
   ],
   "modules": {
     "core": {
-      "description": "Pi settings, global rules, subagent roles, prompts, rtk rewrite hook",
+      "description": "Pi settings, global rules, subagent roles, prompts",
       "required": true
     },
     "memory": {

@@ -1,0 +1,160 @@
+From e697d4ea370df48e378bdad3f10f2f3cb1df920a Mon Sep 17 00:00:00 2001
+From: AkiyamaRin <akir1n@outlook.com>
+Date: Sat, 12 Dec 2026 23:46:09 +0800
+Subject: [PATCH 6/6] perf(pi): defer secondary and admin KB tools for Pi 1.9+
+ codemode
+
+---
+ index.ts                        | 14 ++++++++++++++
+ test/unit/tool-contract.test.ts | 21 +++++++++++++++++++++
+ 2 files changed, 35 insertions(+)
+
+diff --git a/index.ts b/index.ts
+index 3f8338d..2f296b0 100644
+--- a/index.ts
++++ b/index.ts
+@@ -9,11 +9,13 @@ type WatcherRuntime = typeof import("./src/watcher/file-watcher.ts");
+ type ToolResult = { content: Array<{ type: "text"; text: string }>; details?: unknown; isError?: boolean };
+ type ToolUpdate = (result: ToolResult) => void;
+ type ToolApproval = "read" | "write" | "exec";
++type ToolExposure = "direct" | "codemode" | "deferred";
+ type ToolDefinition = {
+ 	name: string;
+ 	label: string;
+ 	description: string;
+ 	approval?: ToolApproval;
++	exposure?: ToolExposure;
+ 	promptSnippet?: string;
+ 	promptGuidelines?: string[];
+ 	parameters: Schema;
+@@ -420,6 +422,7 @@ export default function (pi: ExtensionAPI) {
+ 		description:
+ 			"Inspect an indexing source without writing a KB, showing scannable counts, suggested exclusions, and technical skips",
+ 		approval: "read",
++		exposure: "deferred",
+ 		promptSnippet: "Plan a knowledge-base indexing scope before calling knowledge_add",
+ 		promptGuidelines: [
+ 			"Use knowledge_plan before knowledge_add for broad directories, large repositories, or sources that may contain private or low-signal text",
+@@ -492,6 +495,7 @@ export default function (pi: ExtensionAPI) {
+ 		label: "Knowledge Configure",
+ 		description: "Configure pi-knowledge runtime settings such as the isolated worker Node executable",
+ 		approval: "write",
++		exposure: "deferred",
+ 		promptSnippet: "Configure local pi-knowledge runtime prerequisites before indexing",
+ 		promptGuidelines: [
+ 			"Use knowledge_configure when knowledge_doctor or knowledge_add reports that local embeddings cannot find a usable Node executable",
+@@ -530,6 +534,7 @@ export default function (pi: ExtensionAPI) {
+ 		label: "Knowledge Add",
+ 		description: "Index files, directories, URLs, PDFs, DOCX, or text into a named knowledge base for semantic search",
+ 		approval: "write",
++		exposure: "deferred",
+ 		promptSnippet: "Index files/dirs/URLs/PDFs/DOCX/text into a searchable knowledge base",
+ 		promptGuidelines: [
+ 			"Use knowledge_plan first for broad directories, large repositories, or sources that may contain private or low-signal text",
+@@ -774,6 +779,7 @@ export default function (pi: ExtensionAPI) {
+ 		description:
+ 			"Search indexed code symbols, Markdown headings, config keys, and environment variables exactly or by substring",
+ 		approval: "read",
++		exposure: "deferred",
+ 		promptSnippet: "Find exact symbols/config keys/headings before broad semantic search",
+ 		promptGuidelines: [
+ 			"Use knowledge_symbol_search before knowledge_search when looking for a function, class, env var, config key, route, or Markdown heading",
+@@ -843,6 +849,7 @@ export default function (pi: ExtensionAPI) {
+ 		label: "Knowledge Update",
+ 		description: "Incrementally re-index a source-backed knowledge base with a retained file, directory, or URL source",
+ 		approval: "write",
++		exposure: "deferred",
+ 		promptSnippet: "Refresh an existing source-backed KB",
+ 		parameters: Type.Object({
+ 			target: Type.String({ description: "KB name or ID to update" }),
+@@ -868,6 +875,7 @@ export default function (pi: ExtensionAPI) {
+ 		description:
+ 			"Show knowledge engine status with embedding compatibility, staleness, orphan, and coverage diagnostics",
+ 		approval: "read",
++		exposure: "deferred",
+ 		parameters: Type.Object({}),
+ 		async execute(_id, _params, _signal) {
+ 			if (_signal?.aborted) throw new Error("Cancelled");
+@@ -893,6 +901,7 @@ export default function (pi: ExtensionAPI) {
+ 		label: "Knowledge Doctor",
+ 		description: "Diagnose knowledge base health, skipped files, stale indexes, stuck jobs, and recommended fixes",
+ 		approval: "read",
++		exposure: "deferred",
+ 		promptSnippet: "Diagnose knowledge base health and recommended actions",
+ 		parameters: Type.Object({}),
+ 		async execute(_id, _params, _signal) {
+@@ -918,6 +927,7 @@ export default function (pi: ExtensionAPI) {
+ 		label: "Knowledge Show",
+ 		description: "List all indexed knowledge bases",
+ 		approval: "read",
++		exposure: "deferred",
+ 		parameters: Type.Object({}),
+ 		async execute(_id, _params, _signal) {
+ 			if (_signal?.aborted) throw new Error("Cancelled");
+@@ -935,6 +945,7 @@ export default function (pi: ExtensionAPI) {
+ 		label: "Knowledge Remove",
+ 		description: "Remove a knowledge base by name or ID after explicit confirmation",
+ 		approval: "write",
++		exposure: "deferred",
+ 		promptGuidelines: [
+ 			"Destructive: only call after the user explicitly asks to remove knowledge data or confirms a proposed removal",
+ 			"Prefer knowledge_status or knowledge_doctor before removing data for troubleshooting",
+@@ -961,6 +972,7 @@ export default function (pi: ExtensionAPI) {
+ 		label: "Knowledge Export",
+ 		description: "Export a knowledge base to a JSONL file (shareable, git-friendly)",
+ 		approval: "write",
++		exposure: "deferred",
+ 		parameters: Type.Object({
+ 			target: Type.String({ description: "KB name or ID to export" }),
+ 			output: Type.String({ description: "Output file path (.jsonl)" }),
+@@ -980,6 +992,7 @@ export default function (pi: ExtensionAPI) {
+ 		label: "Knowledge Import",
+ 		description: "Import a knowledge base from a JSONL file (re-embeds content)",
+ 		approval: "write",
++		exposure: "deferred",
+ 		parameters: Type.Object({
+ 			input: Type.String({ description: "Input JSONL file path" }),
+ 		}),
+@@ -1001,6 +1014,7 @@ export default function (pi: ExtensionAPI) {
+ 		label: "Knowledge Clear",
+ 		description: "Remove all knowledge bases after explicit confirmation",
+ 		approval: "write",
++		exposure: "deferred",
+ 		promptGuidelines: [
+ 			"Destructive: only call after the user explicitly asks to clear all knowledge data or confirms a proposed clear",
+ 			"Never use knowledge_clear as troubleshooting unless the user explicitly approves",
+diff --git a/test/unit/tool-contract.test.ts b/test/unit/tool-contract.test.ts
+index f81e818..1d982ed 100644
+--- a/test/unit/tool-contract.test.ts
++++ b/test/unit/tool-contract.test.ts
+@@ -255,6 +255,27 @@ describe("public tool contracts", () => {
+ 		});
+ 	});
+ 
++	it("keeps knowledge_search inline and defers secondary/admin tools for Pi 1.9+ codemode", async () => {
++		const tools = await registeredTools();
++		const exposures = Object.fromEntries(Object.entries(tools).map(([name, tool]) => [name, tool.exposure]));
++
++		expect(exposures).toEqual({
++			knowledge_add: "deferred",
++			knowledge_clear: "deferred",
++			knowledge_configure: "deferred",
++			knowledge_doctor: "deferred",
++			knowledge_export: "deferred",
++			knowledge_import: "deferred",
++			knowledge_plan: "deferred",
++			knowledge_remove: "deferred",
++			knowledge_search: undefined,
++			knowledge_show: "deferred",
++			knowledge_status: "deferred",
++			knowledge_symbol_search: "deferred",
++			knowledge_update: "deferred",
++		});
++	});
++
+ 	it("exposes structured doctor actions", async () => {
+ 		const tools = await registeredTools();
+ 		const result = await tools.knowledge_doctor.execute?.("doctor", {}, undefined, undefined, undefined);
+-- 
+2.56.1
+
