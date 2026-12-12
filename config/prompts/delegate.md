@@ -2,9 +2,13 @@ Delegate this task using the most appropriate configured pi-subagents role.
 
 Build a self-contained task packet with the goal, exact paths and ownership,
 known evidence, constraints, forbidden changes, required checks, acceptance
-criteria, and return format. Use fresh context by default. The main Pi session
-owns MC project memory and compaction; child sessions receive only their task,
-role, applicable instructions, explicit tools, and selected extensions.
+criteria, and return format. When delegating from a long session to a fresh
+strong-model child, distill 300-500 tokens of relevant MC project constraints,
+prior pitfalls, failed attempts, and the exact `git diff` scope into the packet
+so the child inherits institutional memory without paying cold-cache replay
+costs. Use fresh context by default. The main Pi session owns MC project memory
+and compaction; child sessions receive only their task, role, applicable
+instructions, explicit tools, and selected extensions.
 
 Pick the role by tool face, not by model: explore for recon, implement for
 writing, analyze for evidence, options and external sources, review for

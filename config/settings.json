@@ -38,7 +38,7 @@
   },
   "steeringMode": "one-at-a-time",
   "followUpMode": "one-at-a-time",
-  "httpIdleTimeoutMs": 600000,
+  "httpIdleTimeoutMs": 120000,
   "terminal": {
     "showImages": true,
     "imageWidthCells": 60,
