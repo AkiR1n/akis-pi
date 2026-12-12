@@ -9,13 +9,13 @@
 ### Node.js `24.22.3`
 **不要使用 `24.19.0–24.21.x`。** 这几个版本在 `ObjectWrap` 清理钩子中存在上游缺陷（`nodejs/node#65446`），当 `pi-knowledge` 的 `better-sqlite3` 在 GC 阶段释放 `Statement` 时会触发 `SIGABRT` 崩溃。WSL2 实测 20 轮 memory 组合在 `24.21.0` 上崩溃 9 轮，切到 `24.22.3` 后为 0 崩溃。Pi 与全局 CLI（如 `agent-browser`）须共用同一 Node 树。
 
-### Pi `1.9.1`
-Pi `1.9.1` 上已验证 `pi-maintenance` 门禁 24/24、`verify.mjs` 12 PASS + 1 SKIP、`pi-knowledge` 单测 296/296（含第 5 补丁结构化 `sections.knowledge` 注入与第 6 补丁低频工具 `exposure: "deferred"`），以及权限 AST 与 reviewer 路由。`codemode.mode: "only"` 在 `1.9.1` 下保持 6 个直出工具（`ask_user_question`、`codemode`、`contact_supervisor`、`subagent`、`subagent_supervisor`、`tool_search`），并将工具声明与 MCP 命名空间迁至 `sections.codemode`、新增 `api(...)` 紧凑查表与大小写/标点容错。`pi-native-questions@0.2.0` 的 `ask_user_question` 返回结构与 `@mzwing/pi-permission-auto-review` 的可信 `user_interaction` 白名单原生对齐。提示词采用双层结构：`AGENTS.md` 承载共享给主会话与全部子代理的纯英通用底线，`APPEND_SYSTEM.md` 承载主会话专属路由/委派/记忆规范（`fresh` 子代理跳过，详见 [decisions.md](decisions.md) 第 8 节）。
+### Pi `1.10.0`
+Pi `1.10.0` 上已验证 `pi-maintenance` 门禁 24/24、`verify.mjs` 12 PASS + 1 SKIP、`pi-knowledge` 单测 296/296（含第 5 补丁结构化 `sections.knowledge` 注入与第 6 补丁低频工具 `exposure: "deferred"`），以及权限 AST 与 reviewer 路由。`codemode.mode: "only"` 在 `1.10.0` 下保持 6 个直出工具（`ask_user_question`、`codemode`、`contact_supervisor`、`subagent`、`subagent_supervisor`、`tool_search`），并将工具声明与 MCP 命名空间迁至 `sections.codemode`、新增 `api(...)` 紧凑查表与大小写/标点容错。`pi-native-questions@0.2.0` 的 `ask_user_question` 返回结构与 `@mzwing/pi-permission-auto-review` 的可信 `user_interaction` 白名单原生对齐。提示词采用双层结构：`AGENTS.md` 承载共享给主会话与全部子代理的纯英通用底线，`APPEND_SYSTEM.md` 承载主会话专属路由/委派/记忆规范（`fresh` 子代理跳过，详见 [decisions.md](decisions.md) 第 8 节）。
 
-`1.9.1` 变更要点：系统提示词新增随模型切换更新的 `model` section、修复长 CJK/框线会话缩放重绘卡顿（#12869）、修复 stdio MCP 子进程退出挂起（2.5s 超时，#12749）与 `/export` 用量统计对齐 `/session`（#12762）。此前 `1.9.0` 新增 `codemode` `api()` 查表与 `sections.codemode`、修复 `searchTools(query, { namespace })` 命名空间污染与非常规参数名 MCP 工具降级，新增 `/login google-ai-ultra` 与模型 `label`/`rank`；`1.8.0` 修复了 `deepseek-flash` 提示词更新破坏缓存前缀问题（#12658）、新增 `pi.appendUsage()` 与无状态 MCP `2026-07-28`，`1.7.0` 移除了 `enableInstallTelemetry`，`1.6.1` 将 `showCacheMissNotices` 拆为 `notices.*` 四项。
+`1.10.0` 变更要点：长对话帧渲染提速（5 万行约 8 ms 对 57 ms、降内存 ~40 MB）、新增 `pi.registerPendingNamespace()` 使 `codemode` 脚本不再被慢连接 MCP 阻塞、修复切模型后 `before_agent_start` 中 `model` 节仍显示旧模型以及缓存误报与软链 `AGENTS.md` 重复注入，并新增 GPT-6.3 Astra 支持。此前 `1.9.1` 修复长 CJK/框线缩放卡顿（#12869）与 stdio MCP 退出挂起（#12749），`1.9.0` 新增 `codemode` `api()` 查表与 `sections.codemode`，`1.8.0` 修复 `deepseek-flash` 提示词更新破坏缓存前缀问题（#12658）。
 
 ### Magic Context `0.49.x`（精确锁版本见 `manifest.json`）
-基准 `0.49.132`（上游均标注无需数据库 schema 迁移）：`0.49.132` 修复 Codex 通道 advisor 识别并将 Pi `1.9.0` 纳入测试宿主矩阵；`0.49.126` 补齐 Pi (Node) 在 macOS 写入 checkpoint 时的驱动器缓存全刷盘，`0.49.127` 抑制模型单独空转 `ctx_reduce`，`0.49.131` 修复长历史总结时间线提前剧透问题（#774）；此前 `0.49.125` 修复单大图会话恢复阻塞同机其他会话、降低长推理每轮 SQLite 写入与修复 clone 会话丢失父历史。
+基准 `0.49.137`（上游均标注无需数据库 schema 迁移）：`0.49.134` 将 Pi `1.10.0` 纳入实机测试矩阵并修复 Pi 重复计入最新工具输出与自定义网关 token 校准偏差；`0.49.136` 修复 Pi 自定义 `sessionDir` 维护漏读并禁止夜间合并覆盖受保护的项目规则；`0.49.133` 修复 `session_shutdown` 后定时器归属告警；此前 `0.49.126–0.49.132` 补齐 macOS checkpoint 刷盘、抑制 `ctx_reduce` 空转并修复长摘要剧透（#774）。
 
 ### `agent-browser` CLI `>=0.45.0`
 - `pi-agent-browser-native`（`>=0.9.46`，精确锁版本见 `manifest.json`）要求 Pi `>=1.8.0` 与 **`agent-browser >= 0.45.0`**，安装或升级扩展前必须先确认全局 `agent-browser` CLI 满足下限。

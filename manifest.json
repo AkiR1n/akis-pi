@@ -1,12 +1,12 @@
 {
   "name": "akis-pi",
   "schemaVersion": 2,
-  "generatedAt": "2026-12-12T15:51:16.182Z",
+  "generatedAt": "2026-12-12T16:29:25.274Z",
   "generatedFrom": "live Pi configuration, read-only (see NEVER_COPIED in export-akis-pi.mjs)",
   "verifiedOn": {
     "os": "macOS 27.2.1",
     "arch": "arm64",
-    "pi": "1.9.1",
+    "pi": "1.10.0",
     "node": "v24.22.3"
   },
   "levels": {
@@ -29,8 +29,8 @@
   "components": [
     {
       "id": "pi",
-      "source": "npm:@earendil-works/pi-coding-agent@1.9.1",
-      "version": "1.9.1",
+      "source": "npm:@earendil-works/pi-coding-agent@1.10.0",
+      "version": "1.10.0",
       "level": "pinned",
       "module": "core",
       "platforms": [
@@ -40,7 +40,7 @@
         "wsl"
       ],
       "lastVerified": "2026-12-10",
-      "note": "Tested with Pi 1.9.1. The official installer installs the newest release. The npm command in DEPLOY.md pins the tested release.",
+      "note": "Tested with Pi 1.10.0. The official installer installs the newest release. The npm command in DEPLOY.md pins the tested release.",
       "verified": []
     },
     {
@@ -64,8 +64,8 @@
     },
     {
       "id": "pi-magic-context",
-      "source": "npm:@cortexkit/pi-magic-context@0.49.132",
-      "version": "0.49.132",
+      "source": "npm:@cortexkit/pi-magic-context@0.49.137",
+      "version": "0.49.137",
       "level": "pinned-reason",
       "module": "memory",
       "platforms": [
@@ -353,8 +353,8 @@
     },
     {
       "id": "pi-agent-browser-native",
-      "source": "npm:pi-agent-browser-native@0.9.76",
-      "version": "0.9.76",
+      "source": "npm:pi-agent-browser-native@0.9.78",
+      "version": "0.9.78",
       "level": "pinned",
       "module": "core",
       "platforms": [
@@ -407,8 +407,8 @@
         "win32",
         "wsl"
       ],
-      "lastVerified": "2026-12-11",
-      "note": "pi-agent-browser-native >=0.9.46 (0.9.76 tested) requires agent-browser >=0.45.0; must live in the node tree the extension resolves, as the mise node/24 alias can drift away from it.",
+      "lastVerified": "2026-12-13",
+      "note": "pi-agent-browser-native >=0.9.46 (0.9.78 tested) requires agent-browser >=0.45.0; must live in the node tree the extension resolves, as the mise node/24 alias can drift away from it.",
       "verified": [
         "darwin-arm64"
       ]
