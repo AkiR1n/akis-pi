@@ -15,14 +15,14 @@ Pi `1.10.0` 上已验证 `pi-maintenance` 门禁 24/24、`verify.mjs` 12 PASS + 
 `1.10.0` 变更要点：长对话帧渲染提速（5 万行约 8 ms 对 57 ms、降内存 ~40 MB）、新增 `pi.registerPendingNamespace()` 使 `codemode` 脚本不再被慢连接 MCP 阻塞、修复切模型后 `before_agent_start` 中 `model` 节仍显示旧模型以及缓存误报与软链 `AGENTS.md` 重复注入，并新增 GPT-6.3 Astra 支持。此前 `1.9.1` 修复长 CJK/框线缩放卡顿（#12869）与 stdio MCP 退出挂起（#12749），`1.9.0` 新增 `codemode` `api()` 查表与 `sections.codemode`，`1.8.0` 修复 `deepseek-flash` 提示词更新破坏缓存前缀问题（#12658）。
 
 ### Magic Context `0.49.x`（精确锁版本见 `manifest.json`）
-基准 `0.49.137`（上游均标注无需数据库 schema 迁移）：`0.49.134` 将 Pi `1.10.0` 纳入实机测试矩阵并修复 Pi 重复计入最新工具输出与自定义网关 token 校准偏差；`0.49.136` 修复 Pi 自定义 `sessionDir` 维护漏读并禁止夜间合并覆盖受保护的项目规则；`0.49.133` 修复 `session_shutdown` 后定时器归属告警；此前 `0.49.126–0.49.132` 补齐 macOS checkpoint 刷盘、抑制 `ctx_reduce` 空转并修复长摘要剧透（#774）。
+基准 `0.49.141`（上游均标注无需数据库 schema 迁移）：`0.49.138–0.49.141` 新增中文项目规则保护、CJK 2–8 字短词子串检索、将 `ctx_reduce` 收敛为每轮末单次附带 stamp（禁止任务结束后空跑）并兼容 embedding 厂商前缀 `/` 与 `-`；此前 `0.49.134–0.49.137` 将 Pi `1.10.0` 纳入测试矩阵、修复最新工具输出重复计数与自定义 `sessionDir` 维护漏读；`0.49.126–0.49.133` 补齐 macOS checkpoint 刷盘、修复长摘要剧透（#774）与 `session_shutdown` 定时器归属告警。
 
 ### `agent-browser` CLI `>=0.45.0`
 - `pi-agent-browser-native`（`>=0.9.46`，精确锁版本见 `manifest.json`）要求 Pi `>=1.8.0` 与 **`agent-browser >= 0.45.0`**，安装或升级扩展前必须先确认全局 `agent-browser` CLI 满足下限。
 - 历史附带的 `extensions/rtk.ts` 已于 `2026-12-12` 退场（生产会话实测净省 < 1%，却带来权限改写失配与只读验收截断风险；详见 [decisions.md](decisions.md)）。
 
 ### 权限系统与自动评审
-- `@gotgenes/pi-permission-system@51.0.0`：依赖 `web-tree-sitter` + `tree-sitter-bash` 做命令 AST 拆解（`48.0.0–51.0.0` 强化 deny 优先级与转发包装器下限：配置 `deny` 始终高于会话规则、包装器内层命令命中 `deny` 直接拒、父会话 `allow` 不再越权放行子代理自身需询问的转发包装器；`47.0.0` 起为每条决策与 review-log 写入结构化 rule `origin`；`46.1.0` 支持同目录 `config.local.json` 覆盖；`45.1.0` 起将等待审批状态上报给终端）；`path_write` 除保护 `~/.pi/agent/sessions/*`、`~/.pi/agent/memory/*` 外，亦将 `~/.pi/agent/extensions`、`~/.pi/agent/settings.json`、`~/.pi/agent/auth.json`、`~/.config/magpie`、`~/Library/LaunchAgents` 等控制面路径纳入强制人工确认；
+- `@gotgenes/pi-permission-system@52.1.0`：依赖 `web-tree-sitter` + `tree-sitter-bash` 做命令 AST 拆解（`52.0.0–52.1.0` 强化绝对路径 `bash` `deny` 穿透 `time`/`timeout`/`nice`/`stdbuf`/`setsid` 包装器匹配，并在审批弹窗支持交互编辑会话 pattern 与安全写入 `config.local.json`；`48.0.0–51.0.0` 强化 deny 优先级与转发包装器下限；`47.0.0` 起为每条决策与 review-log 写入结构化 rule `origin`；`46.1.0` 支持同目录 `config.local.json` 覆盖；`45.1.0` 起将等待审批状态上报给终端）；`path_write` 除保护 `~/.pi/agent/sessions/*`、`~/.pi/agent/memory/*` 外，亦将 `~/.pi/agent/extensions`、`~/.pi/agent/settings.json`、`~/.pi/agent/auth.json`、`~/.config/magpie`、`~/Library/LaunchAgents` 等控制面路径纳入强制人工确认；
 - `@mzwing/pi-permission-auto-review@1.0.2`：通过 `config/pi-permission-auto-review/config.json` 挂载到 `{{PROVIDER}}` / `{{MODEL_EXEC}}`（生产环境可替换为带多级回退的路由组），使用 `codex` preset，超时或异常时自动 `defer` 给人类；
 - **可选内核沙箱（暂仅支持 macOS）**：若加装独立扩展 `pi-codex-exec`（`v1.4.0`），可通过 `~/.pi/agent/extensions/pi-codex-exec.json` 默认启用 macOS Seatbelt（`/usr/bin/sandbox-exec`）`protect-sensitive` 敏感路径写保护，并在运行中用 `/sandbox [status|on|off]` 热切换（Linux / Windows 暂不支持，保持 `off`）。
 

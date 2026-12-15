@@ -27,7 +27,7 @@
 
 ## 2. 双层权限门禁：`pi-permission-system` + `pi-permission-auto-review`
 
-**决策**：在 `core` 模块中启用 `@gotgenes/pi-permission-system`（`51.0.0`）与 `@mzwing/pi-permission-auto-review`（`1.0.2`，`preset: "codex"`），同时提供脱敏基线配置 `config/pi-permission-system/config.json` 与 `config/pi-permission-auto-review/config.json`。
+**决策**：在 `core` 模块中启用 `@gotgenes/pi-permission-system`（`52.1.0`）与 `@mzwing/pi-permission-auto-review`（`1.0.2`，`preset: "codex"`），同时提供脱敏基线配置 `config/pi-permission-system/config.json` 与 `config/pi-permission-auto-review/config.json`。
 
 - **零开销快路径**：常规 `bash` 直接 0 ms 放行（历史曾配合 `rtk.ts` 改写，已于 `2026-12-12` 退场以消除权限规则失配与只读验收截断风险；配置中仍保留 `rtk` 相关防护条目以防手动调用）；
 - **AST 级高危拦截**：基于 `web-tree-sitter` + `tree-sitter-bash` 拆解复合命令，拦截 `rm -r*`（放行临时目录）、`git push --force`、`git reset --hard`、`git clean`、`sudo`、`npm publish`、`pi install/remove` 等；
